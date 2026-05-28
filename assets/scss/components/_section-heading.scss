@@ -1,0 +1,146 @@
+// Section header — title + optional body, plus optional trailing action.
+// Sparkle cluster decoration anchors top-left of the copy stack.
+//
+// Three breakpoint sizes:
+//   mobile (390):  column stack, sparkle 20×45.6 left-[-8] top-[-19]
+//                  text title 28 body 14 gap-6
+//                  action moves into pagination strip (rendered separately
+//                  by the consuming section's PHP)
+//   laptop (1440): row layout when action present, gap-150
+//                  text title 38 body 16 gap-10
+//                  sparkle 24×54.72 left-[-10] top-[-30]
+//   desktop (1920): row layout when action present, gap-200
+//                  text title 48 body 18 gap-14
+//                  sparkle 30×68.4 left-[-20] top-[-40]
+
+@use '../tokens/breakpoints' as *;
+
+.section-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;                                     // mobile
+  max-width: 720px;
+
+  // Two-col layout (title+body left, action button right) kicks in only
+  // at laptop+ — mobile keeps action button rendered in the pagination
+  // strip by the consuming section.
+  &:has(.section-heading__action) {
+    max-width: none;
+
+    @include from(lg) {                        // laptop
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 150px;
+    }
+    @include from(xl) {                        // desktop
+      gap: 200px;
+    }
+  }
+
+  &__copy {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;                                   // mobile
+
+    @include from(lg) { gap: 10px; }
+    @include from(xl) { gap: 14px; }
+  }
+
+  &__sparkle {
+    position: absolute;
+    top: -19px;                                 // mobile
+    left: -8px;
+    width: 45.6px;
+    height: 20px;
+    color: var(--color-text-faint);             // Figma #666
+    pointer-events: none;
+
+    @include from(lg) {                        // laptop
+      top: -30px;
+      left: -10px;
+      width: 54.72px;
+      height: 24px;
+    }
+    @include from(xl) {                        // desktop
+      top: -40px;
+      left: -20px;
+      width: 68.4px;
+      height: 30px;
+    }
+  }
+
+  &__sparkle-star {
+    position: absolute;
+    display: block;
+
+    // Mobile sparkle (scale of 0.667 of desktop)
+    &--lg { top: 0;     left: 0;     width: 20px;   height: 20px; }
+    &--md { top: 4px;   left: 24px;  width: 12px;   height: 12px; }
+    &--sm { top: 7.2px; left: 40px;  width: 5.6px;  height: 5.6px; }
+
+    @include from(lg) {                        // laptop (scale 0.8)
+      &--lg { top: 0;     left: 0;    width: 24px;  height: 24px; }
+      &--md { top: 4.8px; left: 28.8px; width: 14.4px; height: 14.4px; }
+      &--sm { top: 8.64px; left: 48px; width: 6.72px; height: 6.72px; }
+    }
+    @include from(xl) {                        // desktop (full size)
+      &--lg { top: 0;     left: 0;    width: 30px;  height: 30px; }
+      &--md { top: 6px;   left: 36px; width: 18px;  height: 18px; }
+      &--sm { top: 10.8px; left: 60px; width: 8.4px; height: 8.4px; }
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 28px;                            // mobile
+    line-height: var(--lh-normal);              // 1.5
+    font-weight: 600;
+    color: var(--color-text);
+
+    @include from(lg) { font-size: 38px; }     // laptop
+    @include from(xl) { font-size: var(--fs-4xl); } // desktop 48
+  }
+
+  &__body {
+    margin: 0;
+    font-size: 14px;                            // mobile
+    line-height: var(--lh-normal);
+    font-weight: 500;
+    color: var(--color-text-dim);
+
+    @include from(lg) { font-size: 16px; }     // laptop
+    @include from(xl) { font-size: var(--fs-md); }   // desktop 18
+  }
+
+  // Action button — hidden on mobile (rendered inside the pagination
+  // strip instead via the consuming section's PHP), shown laptop+.
+  &__action {
+    display: none;                              // mobile
+    flex-shrink: 0;
+    align-items: center;
+    background: var(--color-bg-elev-1);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 14px 20px;                         // laptop
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: var(--lh-normal);
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    &:hover { background-color: var(--color-bg-elev-2); border-color: var(--color-border-hover); }
+
+    @include from(lg) { display: inline-flex; }
+    @include from(xl) {                        // desktop
+      padding: 18px var(--space-6);             // 18/24
+      border-radius: 10px;
+      font-size: var(--fs-md);                  // 18px
+    }
+  }
+}

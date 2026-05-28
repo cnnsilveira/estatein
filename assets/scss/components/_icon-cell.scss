@@ -1,0 +1,45 @@
+// Icon + title + body cell — used for service tiles, value props,
+// achievement counts, process steps. Two modifiers:
+//   --compact: drops the body paragraph (denser grids).
+//   --step:    adds a numbered eyebrow above the title.
+
+.icon-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s, transform 0.15s;
+
+  &:hover { border-color: var(--color-border-hover); }
+
+  &__icon {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-primary-mute);
+    color: var(--color-primary);
+    border-radius: var(--radius-md);
+    svg { width: 24px; height: 24px; }
+  }
+
+  &__title { margin: 0; font-size: var(--fs-md); color: var(--color-text); }
+  &__body  { margin: 0; font-size: var(--fs-sm); color: var(--color-text-dim); }
+
+  &--compact {
+    .icon-cell__body { display: none; }
+  }
+
+  &--step {
+    .icon-cell__step-label {
+      font-size: var(--fs-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-primary);
+    }
+  }
+}

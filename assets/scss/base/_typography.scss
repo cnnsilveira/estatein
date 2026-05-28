@@ -1,0 +1,48 @@
+// Heading + paragraph defaults. Heading scale steps up at md / lg via
+// the `from()` mixin from tokens/_breakpoints.scss.
+
+@use '../tokens/breakpoints' as *;
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0 0 var(--space-4);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: var(--fs-3xl);
+  @include from(md) { font-size: var(--fs-4xl); }
+  @include from(lg) { font-size: var(--fs-hero); }
+}
+
+h2 {
+  font-size: var(--fs-2xl);
+  @include from(md) { font-size: var(--fs-3xl); }
+}
+
+h3 { font-size: var(--fs-xl); }
+h4 { font-size: var(--fs-lg); }
+
+p, ul, ol { margin: 0 0 var(--space-4); }
+p { line-height: var(--lh-relaxed); color: var(--color-text-dim); }
+
+strong { font-weight: 600; color: var(--color-text); }
+small  { font-size: var(--fs-sm); }
+
+// In-content links get a visible underline. Scoped to known content
+// surfaces (paragraphs inside <main>, the WP-standard .entry-content
+// loop output, section-heading bodies) rather than relying on a long
+// `:not()` opt-out list. Chrome anchors (header, footer, pagination,
+// gallery thumbs, etc.) stay un-underlined by default.
+//
+// `.btn` opt-out remains because button-styled links live in any of
+// these scopes and shouldn't get the in-content treatment.
+main p a:not(.btn),
+.entry-content a:not(.btn),
+.section-heading__body a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover { color: var(--color-primary-hover); }
+}

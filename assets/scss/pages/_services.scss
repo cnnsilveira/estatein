@@ -1,0 +1,17 @@
+@use '../tokens/breakpoints' as *;
+
+.services-category { padding: var(--space-16) 0; }
+
+.services-grid {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: 1fr;
+  @include from(md) { grid-template-columns: repeat(2, 1fr); }
+  @include from(lg) { grid-template-columns: repeat(3, 1fr); }
+}
+
+.card--service {
+  &__title { margin: var(--space-2) 0; }
+  &__body { color: var(--color-text-dim); flex: 1; }
+  &__cta { align-self: flex-start; margin-top: var(--space-4); }
+}

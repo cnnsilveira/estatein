@@ -1,0 +1,332 @@
+// Home hero — two columns flush-edge with no outer container max-width.
+//   - Left col: page-gutter + copy stack (title, body, CTAs, stat cards).
+//   - Right col: bg #1A1A1A image area with abstract blueprint pattern overlay,
+//                full-bleed to the viewport right edge.
+//   - Quick-jump band slots in below as a sibling, full-width, with a 4px-10px
+//                outer ring (scales by breakpoint).
+//
+// Three breakpoint sizes match the Figma frames (cross-session locked R1 v2):
+//   mobile (0-1023):    image-card first (visual order), then heading+badge+ctas+stats
+//                       — uses `order: -1` on .hero__media because source order has
+//                       .hero__copy first (needed for laptop+ 2-col layout).
+//   laptop (1024-1279): 2-col 50/50 gap-60, hero img h-622, badge 129px
+//   desktop (1280+):    2-col gap-80, hero img min-h-814, badge 175px
+//
+// `.hero--journey` (About) and `.hero--simple` (Properties / Services / Contact)
+// stay on a tamer two/one-column structure handled at the bottom of this file.
+
+@use '../tokens/breakpoints' as *;
+
+.hero {
+  position: relative;
+
+  // ── Featured (Home) ──────────────────────────────────────────────
+  &--featured {
+    padding-top: 0;
+    padding-bottom: 0;
+
+    .hero__inner {
+      display: flex;
+      flex-direction: column;                   // mobile: stacked
+      gap: 0;                                   // mobile: no gap — badge handles overlap via negative margin
+      padding: 50px 16px 0;                     // mobile: 50px top-padding adds clearance below the sticky header
+
+      @include from(lg) {                      // laptop: 2-col
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: stretch;
+        column-gap: 60px;
+        padding: 0;                             // copy column owns its own gutter at lg+
+      }
+      @include from(xl) {                      // desktop
+        column-gap: 80px;
+      }
+    }
+
+    .hero__copy {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;                                // mobile (outer wrapper handles main stack)
+      justify-content: center;
+      // Mobile: no extra padding — handled by .hero__inner padding above.
+
+      @include from(lg) {                      // laptop
+        gap: 50px;
+        padding: 0 0 0 80px;                    // laptop page gutter — carries through compressed-desktop
+      }
+      @include from(xl) {                      // compressed-desktop typography polish
+        gap: 60px;
+      }
+      @media (min-width: 1700px) {              // wide-desktop polish — Figma 1920 brand width
+        padding: 0 0 0 162px;
+      }
+    }
+
+    .hero__text {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;                                // mobile
+      position: relative;
+
+      @include from(lg) { gap: 20px; }         // laptop
+      @include from(xl) { gap: 24px; }         // desktop
+    }
+
+    .hero__title {
+      margin: 0;
+      font-size: 28px;                          // mobile
+      line-height: var(--lh-tight);             // 1.2
+      font-weight: 600;
+      color: var(--color-text);
+
+      @include from(lg) { font-size: 46px; }   // laptop
+      @include from(xl) { font-size: var(--fs-hero); } // desktop 60
+    }
+
+    .hero__body {
+      margin: 0;
+      font-size: 14px;                          // mobile
+      line-height: var(--lh-normal);            // 1.5
+      font-weight: 500;
+      color: var(--color-text-dim);
+      max-width: 560px;
+
+      @include from(lg) { font-size: 16px; }   // laptop
+      @include from(xl) { font-size: var(--fs-md); }   // desktop 18
+    }
+
+    .hero__ctas {
+      display: flex;
+      flex-direction: column;                   // mobile: stacked full-width
+      flex-wrap: wrap;
+      gap: 16px;
+
+      .btn {
+        width: 100%;                            // mobile: full-width
+        justify-content: center;
+      }
+
+      @include from(lg) {                      // laptop+: inline buttons
+        flex-direction: row;
+        gap: 16px;
+        .btn { width: auto; }
+      }
+      @include from(xl) { gap: 20px; }         // desktop
+    }
+
+    .hero__stats {
+      // Mobile: 2-col grid with 3rd stat spanning full-width below.
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+
+      > :nth-child(3) {
+        grid-column: 1 / -1;
+      }
+
+      @include from(sm) {                       // 480+: 3-up row
+        grid-template-columns: repeat(3, 1fr);
+        > :nth-child(3) { grid-column: auto; }
+      }
+      @include from(lg) { gap: 16px; }         // laptop
+      @include from(xl) { gap: 20px; }         // desktop
+    }
+
+    .hero__media {
+      position: relative;
+      background: var(--color-bg-elev-1);       // #1A1A1A
+      overflow: hidden;
+      isolation: isolate;
+      // Mobile: hero image card with rounded corners. `order: -1` lifts
+      // it above .hero__copy in the visual flow (source order has copy
+      // first because the laptop+ grid needs copy on the left).
+      min-height: 302px;
+      border-radius: var(--radius-lg);          // 12px
+      border: 1px solid var(--color-border);
+      margin-bottom: -77px;                     // Figma: lets badge overlap up
+      order: -1;                                // mobile: image renders first
+
+      @include from(lg) {                      // laptop: full-bleed right column
+        min-height: 622px;
+        border-radius: 0;
+        border: 0;
+        margin-bottom: 0;
+        order: 0;                               // back to source order in 2-col grid
+      }
+      @include from(xl) {                      // desktop
+        min-height: 814px;
+      }
+    }
+
+    // Blueprint-line abstract overlay, mix-blend matches Figma color-dodge.
+    .hero__abstract {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      mix-blend-mode: color-dodge;
+      opacity: 0.6;
+      z-index: 1;
+    }
+
+    .hero__image {
+      // Mobile: image flows naturally inside .hero__media (no absolute
+      // positioning so the photo fills the card without the abstract
+      // overlay clipping issues seen with absolute fill). The inner <img>
+      // gets an explicit 302px height so it fills the card per Figma.
+      position: relative;
+      width: 100%;
+      height: 302px;
+      z-index: 2;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      @include from(lg) {                      // laptop+: absolute fill for 2-col grid layout
+        position: absolute;
+        inset: 0;
+        height: 100%;
+
+        img {
+          position: absolute;
+          inset: 0;
+          height: 100%;
+        }
+      }
+    }
+
+    // ── Circular badge — different per breakpoint per Figma:
+    //   mobile  117px, inline block at the top of .hero__text (Figma puts
+    //           it as the first child of the text column, overlapping the
+    //           hero image above thanks to .hero__media's mb:-77 pull-up)
+    //   laptop  129px, absolutely anchored to the boundary between text + image col
+    //   desktop 175px, absolutely anchored at 814px height
+    .hero__badge {
+      position: relative;                       // mobile: inline block
+      width: 117px;
+      height: 117px;
+      background: var(--color-bg);              // #141414
+      border: 1.064px solid var(--color-border);
+      border-radius: 50%;
+      z-index: 3;
+      overflow: visible;
+      align-self: flex-start;                   // mobile: stays left even if text is centered
+      order: -1;                                // mobile: badge renders BEFORE title/body so it sits at the image-to-text seam
+
+      @include from(lg) {                      // laptop
+        position: absolute;
+        width: 129px;
+        height: 129px;
+        border-width: 1.173px;
+        top: -3px;
+        right: -124px;
+        order: 0;                               // reset order — absolute removes it from flow anyway
+      }
+      @include from(xl) {                      // desktop
+        width: 175px;
+        height: 175px;
+        border-width: 1.591px;
+        top: 0;
+        right: -159px;
+      }
+
+      // Inner concentric disc.
+      &::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 53.182px;                        // mobile
+        height: 53.182px;
+        transform: translate(-50%, -50%);
+        background: var(--color-bg-elev-1);
+        border: 1.064px solid var(--color-border);
+        border-radius: 50%;
+        pointer-events: none;
+
+        @include from(lg) {                    // laptop
+          width: 58.636px;
+          height: 58.636px;
+          border-width: 1.173px;
+        }
+        @include from(xl) {                    // desktop
+          width: 79.545px;
+          height: 79.545px;
+          border-width: 1.591px;
+        }
+      }
+    }
+
+    .hero__badge-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      animation: hero-badge-spin 24s linear infinite;
+    }
+
+    .hero__badge-text {
+      fill: var(--color-text);
+      // Urbanist lacks U+2728 (✨); append emoji-capable system fonts so the
+      // dingbat falls back cleanly inside the SVG <text> element.
+      font-family: var(--font-sans), 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', 'Segoe UI Symbol', sans-serif;
+      font-size: 10px;                          // mobile
+      font-weight: 600;
+
+      @include from(lg) { font-size: 11px; }   // laptop
+      @include from(xl) { font-size: 15px; }   // desktop
+    }
+
+    .hero__badge-icon {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      color: var(--color-text);
+      z-index: 4;
+
+      svg {
+        width: 22px;                            // mobile
+        height: 22px;
+
+        @include from(lg) {                    // laptop
+          width: 24px;
+          height: 24px;
+        }
+        @include from(xl) {                    // desktop
+          width: 34px;
+          height: 34px;
+        }
+      }
+    }
+  }
+
+  // `.hero--journey` styles live in `pages/_about.scss` since it's the
+  // only consumer (About page hero).
+
+  // ── Simple (Properties archive / Services / Contact) ─────────────
+  &--simple {
+    padding: var(--space-16) 0;
+    @include from(md) { padding: var(--space-20) 0 var(--space-24); }
+    text-align: left;
+    .hero__inner { max-width: 720px; }
+    .hero__title { margin: 0; font-size: var(--fs-hero); line-height: var(--lh-tight); font-weight: 600; }
+    .hero__body  { margin: var(--space-6) 0 0; color: var(--color-text-dim); font-size: var(--fs-md); line-height: var(--lh-normal); }
+  }
+}
+
+@keyframes hero-badge-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .hero__badge-svg { animation: none; }
+}

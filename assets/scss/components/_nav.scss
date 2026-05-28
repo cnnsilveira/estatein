@@ -1,0 +1,23 @@
+// Primary navigation menu — produced by `WalkerPrimary` (Stage 11.6).
+// BEM classes: `.primary-menu` (ul) / `.primary-menu__item[--current]`
+// (li) / `.primary-menu__link` (a). The active link gets both the
+// `--current` class on its parent and `aria-current="page"` on itself.
+
+.primary-menu {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  justify-content: center;
+
+  &__link {
+    color: var(--color-text-dim);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+
+    &:hover { color: var(--color-text); }
+  }
+
+  &__item--current &__link { color: var(--color-text); }
+}

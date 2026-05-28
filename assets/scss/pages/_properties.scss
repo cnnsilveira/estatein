@@ -1,0 +1,988 @@
+// Properties archive — Figma reference: file UIwuMysrVwbhO6Qz2XKbLT,
+// desktop frame 97:7288. Top-down: full-bleed hero with title + body +
+// overlapping search bar + filter row, Discover heading + 3-up card grid +
+// pagination strip, "Let's Make It Happen" inquiry form.
+
+@use '../tokens/breakpoints' as *;
+
+// ── Hero ─────────────────────────────────────────────────────────────
+// Full-bleed band. Title + body sit inside a 162px page gutter on the
+// left, generous gutter on the right. Bottom of the band hosts an
+// overlapping search input + 5-pill filter row anchored to the same
+// gutter.
+.archive-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;        // mobile: centered
+  gap: 40px;                  // mobile
+
+  @include from(xl) {
+    align-items: stretch;
+    gap: 0;
+  }
+
+  &__copy {
+    width: 100%;
+    padding: 50px 16px;       // mobile: 50px vertical, 16px horizontal
+    background-image: linear-gradient(
+      99deg,                  // mobile angle
+      rgb(38, 38, 38) 0,
+      rgba(38, 38, 38, 0) 53%
+    );
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    @include from(lg) {
+      padding: 100px 200px 130px 80px;
+      background-image: linear-gradient(
+        113deg,               // laptop angle
+        rgb(38, 38, 38) 0,
+        rgba(38, 38, 38, 0) 53%
+      );
+      margin-bottom: -52px;   // overlap returns at laptop
+      gap: 10px;
+    }
+
+    @include from(xl) {
+      padding: 150px 400px 160px 162px;
+      background-image: linear-gradient(
+        125deg,               // desktop angle
+        rgb(38, 38, 38) 0,
+        rgba(38, 38, 38, 0) 53%
+      );
+      margin-bottom: -52px;   // hero copy overlaps the search row below
+      gap: 14px;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 28px;          // mobile
+    line-height: var(--lh-normal);
+    font-weight: 600;
+    color: var(--color-text);
+
+    @include from(lg) { font-size: 38px; }
+    @include from(xl) { font-size: var(--fs-4xl); } // 48px
+  }
+
+  &__body {
+    margin: 0;
+    font-size: 14px;          // mobile
+    line-height: var(--lh-normal);
+    font-weight: 500;
+    color: var(--color-text-dim);
+
+    @include from(lg) { font-size: 16px; }
+    @include from(xl) { font-size: var(--fs-md); } // 18px
+  }
+
+  // Search + filter band rides over the hero/section seam.
+  &__controls {
+    position: relative;
+    width: 100%;
+    padding: 0 16px;          // mobile
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;                // mobile
+
+    @include from(lg) {
+      padding: 0 80px;
+      gap: 10px;
+    }
+
+    @include from(xl) {
+      padding: 0 162px;
+      gap: 10px;
+    }
+  }
+}
+
+// ── Property search input ────────────────────────────────────────────
+// 1300-wide input rounded only at the top — the next-row filter pill
+// continues underneath with its own rounding. A 10px outer box-shadow
+// ring (#191919) lifts it off the hero's dark-grey gradient.
+.archive-search {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+
+  &__form {
+    width: 100%;
+    max-width: 1300px;
+    display: flex;
+    align-items: center;
+    gap: 20px;                // mobile
+    padding: 10px 10px 10px 18px; // mobile
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;      // mobile: all 4 corners
+    box-shadow: 0 0 0 4px #191919; // mobile: 4px ring
+
+    @include from(lg) {
+      gap: 50px;
+      padding: 16px 16px 16px 20px;
+      border-radius: 12px 12px 0 0; // laptop: top-only, filter sits flush below
+      box-shadow: 0 0 0 10px #191919;
+    }
+
+    @include from(xl) {
+      padding: 20px 20px 20px 24px;
+      gap: 50px;
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 0 0 10px #191919;
+    }
+  }
+
+  &__input {
+    flex: 1 1 0;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 16px;          // mobile
+    font-weight: 500;
+    line-height: var(--lh-normal);
+
+    &::placeholder { color: var(--color-text-faint); opacity: 1; } // #666
+    &:focus { outline: none; }
+
+    @include from(lg) { font-size: 20px; }
+    @include from(xl) { font-size: var(--fs-xl); } // 24px
+  }
+
+  &__submit {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0;                   // mobile: icon only, no gap
+    background: var(--color-primary);
+    color: var(--color-text-on-primary);
+    border: 0;
+    border-radius: 8px;       // mobile
+    padding: 14px 20px;       // mobile
+    font-family: inherit;
+    font-size: 14px;             // mobile + laptop
+    font-weight: 500;
+    line-height: var(--lh-normal);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover { background: var(--color-primary-hover); }
+
+    // Hide the text label at mobile — icon only
+    > span:not(.archive-search__submit-icon) { display: none; }
+
+    @include from(lg) {
+      gap: 6px;
+      padding: 14px 20px;
+      border-radius: 8px;
+
+      > span:not(.archive-search__submit-icon) { display: inline; }
+    }
+
+    @include from(xl) {
+      gap: 8px;
+      padding: 18px 24px;
+      border-radius: 10px;
+      font-size: var(--fs-md); // 18px
+    }
+  }
+
+  &__submit-icon {
+    width: 20px;              // mobile
+    height: 20px;
+    color: var(--color-text-on-primary);
+
+    svg { width: 100%; height: 100%; display: block; }
+
+    @include from(lg) { width: 20px; height: 20px; }
+    @include from(xl) { width: 24px; height: 24px; }
+  }
+}
+
+// ── Filter row ───────────────────────────────────────────────────────
+// 5 pills wrapped in a single dark-grey container (12px radius). Each
+// pill has an icon, a vertical 1px divider, a label/native-select stack
+// and a chevron-down indicator on the right.
+.archive-filter {
+  width: 100%;
+  display: flex;
+  flex-direction: column;     // mobile: pills stack vertically
+  gap: 20px;
+  padding: 20px;              // mobile
+  background: var(--color-bg-elev-1);
+  border-radius: 12px;
+
+  @include from(lg) {
+    flex-direction: row;      // laptop: 5 pills horizontal
+    padding: 10px;
+    gap: 20px;
+  }
+
+  @include from(xl) {
+    flex-direction: row;
+    padding: 10px;
+    gap: 20px;
+  }
+
+  &__field {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 20px;                // mobile
+    padding: 12px 14px;       // mobile
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;       // mobile
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+
+    &:hover { border-color: var(--color-border-hover); }
+    &:focus-within { border-color: var(--color-primary); }
+
+    @include from(lg) {
+      gap: 20px;
+      padding: 12px 14px;
+      border-radius: 8px;
+    }
+
+    @include from(xl) {
+      gap: 50px;
+      padding: 20px;
+      border-radius: 12px;
+    }
+  }
+
+  &__inner {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;                 // mobile + laptop
+
+    @include from(xl) { gap: 10px; }
+  }
+
+  &__icon {
+    flex: 0 0 20px;           // mobile + laptop
+    width: 20px;
+    height: 20px;
+    color: var(--color-text-dim);
+
+    svg { width: 100%; height: 100%; display: block; }
+
+    @include from(xl) {
+      flex: 0 0 24px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  &__divider {
+    flex: 0 0 1px;
+    width: 1px;
+    align-self: stretch;
+    background: var(--color-border);
+  }
+
+  &__select {
+    flex: 1 1 0;
+    min-width: 0;
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--color-text-dim);
+    font-family: inherit;
+    font-size: 14px;          // mobile + laptop
+    font-weight: 500;
+    line-height: var(--lh-normal);
+    cursor: pointer;
+
+    // The chevron is drawn by .archive-filter__chev (sibling),
+    // so hide the native arrow.
+    &::-ms-expand { display: none; }
+    &:focus { outline: none; }
+
+    // Selected (non-blank) value reads in primary text colour.
+    &:not([data-empty="true"]) { color: var(--color-text); }
+
+    option { background: var(--color-bg); color: var(--color-text); }
+
+    @include from(xl) { font-size: var(--fs-md); } // 18px
+  }
+
+  &__chev {
+    flex: 0 0 auto;
+    width: 28px;              // mobile + laptop
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg-elev-1);
+    border-radius: 999px;
+    color: var(--color-text-dim);
+    pointer-events: none;     // click passes through to the native <select>
+
+    svg { width: 20px; height: 20px; display: block; } // mobile + laptop icon
+
+    @include from(xl) {
+      width: 32px;
+      height: 32px;
+
+      svg { width: 24px; height: 24px; }
+    }
+  }
+}
+
+// ── Discover section ─────────────────────────────────────────────────
+// Inherits horizontal padding from `.l-section` (80px at lg+, 162px at 1700+).
+// Block padding here = the Figma gap from the filter-row bottom to the
+// Discover heading, plus tail room before the form section starts.
+.archive-discover {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;                  // mobile: heading → grid
+  padding-block: 40px 40px;   // mobile
+  margin-top: 50px;
+
+  @include from(lg) {
+    gap: 60px;
+    padding-block: 75px 75px;
+	margin-top: 0;
+  }
+
+  @include from(xl) {
+    gap: var(--space-20);     // 80px
+    padding-block: 130px 75px;
+	margin-top: 0;
+  }
+}
+
+.archive-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;                  // mobile + laptop
+  width: 100%;
+
+  > * {
+    flex: 0 0 100%;           // mobile: 1-up
+    min-width: 0;
+  }
+
+  @include from(lg) {
+    gap: 20px;
+    > * { flex-basis: calc((100% - 40px) / 3); } // laptop: 3-up
+  }
+
+  @include from(xl) {
+    gap: 30px;
+    > * { flex-basis: calc((100% - 60px) / 3); } // desktop: 3-up
+  }
+}
+
+// ── Property card — archive variant ──────────────────────────────────
+// Inherits the shared `.property-card` chrome from _home.scss; extends
+// it with a category chip at the top of the body and replaces the
+// stats row with a single chip pill.
+.property-card--archive {
+  .property-card__head {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;                // mobile + laptop
+
+    @include from(xl) { gap: 20px; }
+  }
+
+  .property-card__chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;        // mobile + laptop
+    background: var(--color-bg-elev-1);
+    border: 1px solid var(--color-border);
+    border-radius: 28px;
+    color: var(--color-text);
+    font-size: 14px;          // mobile + laptop
+    font-weight: 500;
+    line-height: var(--lh-normal);
+    align-self: flex-start;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    @include from(xl) {
+      padding: 8px 14px;
+      font-size: var(--fs-md); // 18px
+    }
+  }
+}
+
+// ── Pagination strip ─────────────────────────────────────────────────
+.archive-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;                  // mobile
+  color: var(--color-text-dim);
+
+  // Mobile: no border-top, no top padding, no margin-top
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0;
+
+  // Mobile flex-order trick: prev(0) | count(2) | next(3).
+  // .archive-pagination__nav uses display:contents so the <ul>'s
+  // list-items become direct flex children of .archive-pagination.
+  &__count {
+    order: 2;
+    margin: 0;
+    font-size: 14px;          // mobile
+    font-weight: 500;
+    line-height: var(--lh-normal);
+
+    strong {
+      color: var(--color-text);
+      font-weight: 500;
+    }
+
+    @include from(lg) {
+      order: unset;
+      font-size: 16px;
+    }
+
+    @include from(xl) {
+      font-size: var(--fs-lg); // 20px
+    }
+  }
+
+  &__nav {
+    display: contents;        // mobile: lets <ul> items be direct flex children
+
+    @include from(lg) {
+      display: flex;
+      gap: 10px;
+    }
+  }
+
+  // Restyle WP's paginate_links list output so the existing data-layer
+  // (paginate_links with type=list) lays out as a prev / next pair.
+  .page-numbers {
+    display: contents;        // mobile: items are direct flex children of pagination
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    @include from(lg) {
+      display: flex;
+      gap: 10px;
+    }
+  }
+
+  // Hide numbered page items at mobile — show only prev/next
+  .page-numbers li:not(.prev):not(.next) {
+    display: none;
+
+    @include from(lg) { display: list-item; }
+  }
+
+  .page-numbers a,
+  .page-numbers span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;              // mobile + laptop
+    height: 44px;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    color: var(--color-text);
+    font-size: var(--fs-md);
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+    @include from(xl) {
+      width: 58px;
+      height: 58px;
+      padding: 14px;
+    }
+  }
+
+  .page-numbers a:hover {
+    background: var(--color-bg-elev-1);
+    border-color: var(--color-border-hover);
+  }
+
+  // Active page chip — purple fill matches the Figma pagination CTA state.
+  .page-numbers .current {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-text-on-primary);
+  }
+
+  // Prev / Next chevrons use the arrow icons — let them sit on a
+  // round chip with the same chrome.
+  .page-numbers .prev,
+  .page-numbers .next {
+    font-size: 0;
+    color: transparent;
+    background: var(--color-bg-elev-1);
+    -webkit-mask: var(--mask, none) center / 30px no-repeat;
+            mask: var(--mask, none) center / 30px no-repeat;
+    background-color: var(--color-text);
+  }
+
+  // Mobile: prev chip has no background (border only)
+  .page-numbers .prev {
+    --mask: url('../img/icons/arrow-prev.svg');
+    order: 0;                 // mobile: leftmost
+    background: transparent;
+
+    @include from(lg) {
+      order: unset;
+      background: var(--color-bg-elev-1);
+      background-color: var(--color-text);
+    }
+  }
+
+  .page-numbers .next {
+    --mask: url('../img/icons/arrow-next.svg');
+    order: 3;                 // mobile: rightmost
+
+    @include from(lg) { order: unset; }
+  }
+
+  @include from(lg) {
+    justify-content: space-between;
+    align-items: flex-start;
+    border-top: 1px solid var(--color-border);
+    padding-top: 16px;
+    margin-top: 40px;
+    gap: 0;
+  }
+
+  @include from(xl) {
+    padding-top: var(--space-5); // 20px
+    margin-top: 50px;
+  }
+}
+
+// Empty-state paragraph for the "no properties match" path.
+.archive-empty {
+  text-align: center;
+  padding: var(--space-12) 0;
+  color: var(--color-text-dim);
+}
+
+// ── Make It Happen — inquiry form section ────────────────────────────
+// Inherits horizontal padding from `.l-section` (80px at lg+, 162px at 1700+).
+.archive-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;                  // mobile: heading → form
+  padding-block: 40px 40px;   // mobile
+
+  @include from(lg) {
+    gap: 60px;
+    padding-block: 75px 75px;
+  }
+
+  @include from(xl) {
+    gap: var(--space-20);     // 80px
+    padding-block: 75px;
+  }
+}
+
+// Outer bordered box around the CF7 form output.
+.archive-form {
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 20px;              // mobile
+
+  @include from(lg) { padding: 50px; }
+  @include from(xl) { padding: 100px; }
+
+  // CF7 wraps the form internals in `.wpcf7 > form.wpcf7-form`. Reset
+  // its default margins and let our own grid drive layout.
+  .wpcf7 { width: 100%; }
+  .wpcf7-form { width: 100%; display: flex; flex-direction: column; gap: 20px; } // mobile
+
+  // CF7 autop wraps text-likeish blocks in <p>...<br>...</p>. Zero the
+  // <p> margins (so the gap on .wpcf7-form drives row spacing) and hide
+  // the <br> tags CF7 sprinkles between every form-tag — they show as
+  // stray vertical whitespace above/below the Message textarea and
+  // between the acceptance row and the submit button otherwise.
+  .wpcf7-form > p { margin: 0; }
+  .wpcf7-form br { display: none; }
+
+  // CF7 wraps the [honeypot] form-tag in its own <p>; the honeypot
+  // itself is sized 0×0 but the <p> still consumes one flex-column gap
+  // (50px) between Message and the acceptance/submit row. Hide that <p>
+  // from layout — the inner honeypot input still submits because it's
+  // a hidden input, not a CSS-visible one.
+  .wpcf7-form > p:has(.website-wrap) {
+    display: none;
+  }
+
+  @include from(lg) {
+    .wpcf7-form { gap: 30px; }
+  }
+
+  @include from(xl) {
+    .wpcf7-form { gap: 50px; }
+  }
+
+  // ── Field row layout ───────────────────────────────────────────────
+  // CF7 autop wraps the inner <label> stack in `<p>...<br>...<br>...</p>`.
+  // `display: contents` on the <p> lets its <label> children become
+  // direct grid children of `.field-row`; the <br>s are suppressed.
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr; // mobile: all rows 1-up
+    gap: 10px;                  // mobile
+
+    @include from(lg) {
+      gap: 30px;
+
+      &--cols-2 { grid-template-columns: repeat(2, 1fr); }
+      &--cols-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @include from(xl) {
+      gap: 50px;
+
+      &--cols-2 { grid-template-columns: repeat(2, 1fr); }
+      &--cols-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    > p {
+      display: contents;
+    }
+    > p > br {
+      display: none;
+    }
+  }
+
+
+  // ── Field ──────────────────────────────────────────────────────────
+  // CF7's <label class="field"> wraps a <span class="field__label"> and
+  // an input. Stack with a gap, label SemiBold, input Medium on a #1a1a1a fill.
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;                  // mobile
+
+    &__label {
+      font-size: 16px;          // mobile
+      font-weight: 600;
+      color: var(--color-text);
+      line-height: var(--lh-normal);
+
+      @include from(lg) { font-size: 16px; } // same at laptop
+      @include from(xl) { font-size: var(--fs-lg); } // 20px
+    }
+
+    @include from(lg) { gap: 14px; }
+    @include from(xl) { gap: 16px; }
+  }
+
+  // CF7 wraps each input/select/textarea in a span for validation.
+  .wpcf7-form-control-wrap { display: block; width: 100%; }
+
+  // Override the global .field input styling for the Figma fill / padding.
+  .field__input,
+  input[type="text"]:not(.btn),
+  input[type="email"],
+  input[type="tel"],
+  input[type="number"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 16px 20px;         // mobile + laptop
+    background: var(--color-bg-elev-1); // #1a1a1a
+    border: 1px solid var(--color-border);
+    border-radius: 6px;         // mobile + laptop
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 14px;            // mobile + laptop
+    font-weight: 500;
+    line-height: 20px;          // mobile + laptop (20px per Figma)
+    transition: border-color 0.15s ease;
+
+    &::placeholder { color: var(--color-text-faint); opacity: 1; }
+    &:focus { outline: none; border-color: var(--color-primary); }
+    &[aria-invalid="true"] { border-color: var(--color-danger); }
+
+    @include from(xl) {
+      padding: 24px 20px;
+      border-radius: 8px;
+      font-size: var(--fs-md);  // 18px
+      line-height: 1.25;
+    }
+  }
+
+  textarea {
+    min-height: 90px;           // mobile
+    resize: vertical;
+
+    @include from(lg) { min-height: 122px; }
+    @include from(xl) { min-height: 170px; }
+  }
+
+  // Native <select> — chevron drawn via background-image since it can't
+  // host an inline SVG icon child like the filter row.
+  select {
+    appearance: none;
+    padding: 16px 48px 16px 20px; // mobile: pr 48 for chevron
+    background-image: url('../img/icons/icon-chevron-down.svg');
+    background-repeat: no-repeat;
+    background-position: right 20px center;
+    background-size: 20px 20px; // mobile + laptop
+    background-color: var(--color-bg-elev-1);
+    cursor: pointer;
+
+    &::-ms-expand { display: none; }
+
+    @include from(xl) {
+      padding: 22px 56px 22px 20px;
+      background-size: 24px 24px;
+      background-position: right 20px center;
+    }
+  }
+
+  // ── Contact-method pair (Figma: two pill-style "inputs" with radio
+  // dots inside the second column of the Budget row) ────────────────
+  .estatein-contact-method {
+    display: flex;
+    flex-direction: column;     // mobile: stacks
+    gap: 16px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+
+    @include from(lg) { flex-direction: row; }
+    @include from(xl) { flex-direction: row; }
+  }
+
+  .estatein-contact-method__option {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;                   // mobile + laptop
+    padding: 16px 20px;         // mobile + laptop
+    background: var(--color-bg-elev-1);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;         // mobile + laptop
+    color: var(--color-text-faint);
+    font-size: 14px;            // mobile + laptop
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+
+    &:hover { border-color: var(--color-border-hover); }
+
+    @include from(xl) {
+      gap: 12px;
+      padding: 22px 24px;
+      border-radius: 8px;
+      font-size: var(--fs-md);  // 18px
+    }
+  }
+
+  .estatein-contact-method__icon {
+    flex: 0 0 20px;             // mobile + laptop
+    width: 20px;
+    height: 20px;
+    color: var(--color-text-dim);
+
+    svg { width: 100%; height: 100%; display: block; }
+
+    @include from(xl) {
+      flex: 0 0 24px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .estatein-contact-method__label {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  // Radio dot indicator (right). Hollow when inactive, purple fill when active.
+  .estatein-contact-method__dot {
+    flex: 0 0 10px;             // mobile + laptop
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-text-faint);
+    position: relative;
+    transition: border-color 0.15s ease;
+
+    @include from(xl) {
+      flex: 0 0 16px;
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .estatein-contact-method__option.is-active {
+    border-color: var(--color-primary);
+    color: var(--color-text);
+
+    .estatein-contact-method__dot {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+    }
+  }
+
+  // ── Submit row — checkbox + Send Your Message button ───────────────
+  // CF7's `[acceptance ...]` emits `<span class="wpcf7-acceptance">
+  // <span class="wpcf7-list-item"><label><input type=checkbox>
+  // <span class="wpcf7-list-item-label">...</span></label></span></span>.
+  // We flatten that to a single row sharing the checkbox + label.
+  .form-actions {
+    display: flex;
+    flex-direction: column;     // mobile: stacks
+    align-items: stretch;
+    gap: 20px;                  // mobile
+    width: 100%;
+
+    // CF7 autop wraps the form-actions children in <p>...<br>...</p>;
+    // flatten so the acceptance + submit lay out as the flex row.
+    > p {
+      display: contents;
+    }
+    > p > br {
+      display: none;
+    }
+
+    @include from(lg) {
+      flex-direction: row;
+      align-items: center;
+      gap: 50px;
+    }
+
+    @include from(xl) {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 50px;
+    }
+  }
+
+  .wpcf7-acceptance {
+    flex: 1 1 0;
+    min-width: 0;
+
+    .wpcf7-list-item {
+      margin: 0;
+      display: block;
+    }
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--color-text-dim);
+      font-size: 14px;          // mobile
+      font-weight: 500;
+      line-height: var(--lh-normal);
+      cursor: pointer;
+
+      @include from(lg) { font-size: 16px; }
+      @include from(xl) { font-size: var(--fs-md); } // 18px
+    }
+
+    input[type="checkbox"] {
+      appearance: none;
+      width: 24px;              // mobile + laptop
+      height: 24px;
+      flex: 0 0 24px;
+      background: var(--color-bg-elev-1);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+
+      &:checked {
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 6px 8px;
+          border-right: 2px solid #fff;
+          border-bottom: 2px solid #fff;
+          transform: rotate(45deg);
+          transform-origin: 70% 70%;
+        }
+      }
+
+      @include from(xl) {
+        width: 28px;
+        height: 28px;
+        flex: 0 0 28px;
+      }
+    }
+  }
+
+  .wpcf7-list-item-label a,
+  .wpcf7-list-item-label u {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  // Submit pushes to the right per Figma; matches .btn--primary baseline.
+  .wpcf7-submit,
+  .form-actions .btn {
+    flex: 0 0 auto;
+    width: 100%;                // mobile: full-width
+    padding: 14px 34px;         // mobile + laptop
+    background: var(--color-primary);
+    color: var(--color-text-on-primary);
+    border: 0;
+    border-radius: 6px;         // mobile + laptop
+    font-family: inherit;
+    font-size: 14px;            // mobile + laptop
+    font-weight: 500;
+    line-height: 24px;          // mobile + laptop
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover { background: var(--color-primary-hover); }
+
+    @include from(lg) {
+      width: auto;
+    }
+
+    @include from(xl) {
+      width: auto;
+      padding: 18px 46px;
+      border-radius: 8px;
+      font-size: var(--fs-md);  // 18px
+      line-height: 1.333;
+    }
+  }
+
+  // CF7's spinner sits next to the submit; suppress so it doesn't push
+  // the button or the checkbox row apart.
+  .wpcf7-spinner { display: none; }
+}

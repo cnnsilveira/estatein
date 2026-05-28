@@ -1,0 +1,17 @@
+// Rating row — 44×44 rounded squares with gold yellow stars inside (Figma
+// 75:872 testimonial card). Markup produced by `estatein_render_stars()`.
+
+.stars {
+  display: inline-flex;
+  gap: 10px;
+
+  &__star {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    svg { width: 100%; height: 100%; display: block; }
+  }
+}

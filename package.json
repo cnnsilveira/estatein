@@ -1,0 +1,20 @@
+{
+  "name": "estatein-theme",
+  "version": "0.1.0",
+  "description": "Build pipeline for the Estatein WordPress theme (Sass + esbuild).",
+  "private": true,
+  "scripts": {
+    "dev": "npm-run-all --parallel watch:css watch:js",
+    "watch:css": "sass --watch assets/scss/main.scss assets/dist/main.css --style=expanded --source-map",
+    "watch:js": "esbuild assets/js/main.js --bundle --outfile=assets/dist/main.js --sourcemap --watch",
+    "build": "npm-run-all build:css build:js",
+    "build:css": "sass assets/scss/main.scss assets/dist/main.css --style=compressed --no-source-map",
+    "build:js": "esbuild assets/js/main.js --bundle --outfile=assets/dist/main.js --minify",
+    "build:admin": "sass assets/scss/admin/main.scss assets/dist/admin.css --style=compressed --no-source-map && esbuild assets/js/admin.js --bundle --outfile=assets/dist/admin.js --minify"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "npm-run-all": "^4.1.5",
+    "sass": "^1.83.0"
+  }
+}

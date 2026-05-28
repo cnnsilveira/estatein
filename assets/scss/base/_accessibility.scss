@@ -1,0 +1,46 @@
+// Accessibility utilities — visually-hidden helper, skip link styling,
+// keyboard-only focus ring.
+
+// Visually hidden, still readable by assistive tech. Matches WP core's
+// `.screen-reader-text` shape so theme + plugin markup style identically.
+.screen-reader-text,
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Skip link — sits off-screen until it receives keyboard focus, then
+// pins to the top-left so a Tab-into-page user can jump to <main>.
+.skip-link {
+  &:focus {
+    position: fixed;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 10000;
+    padding: var(--space-2) var(--space-4);
+    width: auto;
+    height: auto;
+    clip: auto;
+    background: var(--color-primary);
+    color: var(--color-text-on-primary);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+  }
+}
+
+// Focus ring — visible only when triggered by keyboard navigation (via
+// :focus-visible), suppressed for mouse clicks. Stacks above any element
+// border via outline-offset.
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+:focus:not(:focus-visible) { outline: none; }

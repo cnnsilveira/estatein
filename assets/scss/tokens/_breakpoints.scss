@@ -1,0 +1,28 @@
+// Breakpoint values + Sass mixin for media queries.
+//
+// Mobile-first: write base styles for mobile, then layer up via
+// `@include from(md) { ... }`.
+
+// Major tiers map to Figma frames:
+//   base (< lg)  → mobile  (390 frame, applies 0-1023)
+//   from(lg)     → laptop  (1440 frame, applies 1024-1279)
+//   from(xl)     → desktop (1920 frame, applies 1280+)
+//
+// The sm/md/2xl tiers stay defined for fine-tuned intra-tier adjustments
+// (e.g. a tablet-only nudge at md, a wide-laptop polish at 2xl) but the
+// three Figma-anchored breakpoints above are the ones that switch layout
+// values wholesale.
+$bp-sm:  480px;
+$bp-md:  768px;
+$bp-lg:  1024px;
+$bp-xl:  1280px;
+$bp-2xl: 1440px;
+
+@mixin from($bp) {
+  @if      $bp == sm  { @media (min-width: $bp-sm)  { @content; } }
+  @else if $bp == md  { @media (min-width: $bp-md)  { @content; } }
+  @else if $bp == lg  { @media (min-width: $bp-lg)  { @content; } }
+  @else if $bp == xl  { @media (min-width: $bp-xl)  { @content; } }
+  @else if $bp == 2xl { @media (min-width: $bp-2xl) { @content; } }
+  @else { @error "Unknown breakpoint: #{$bp}. Valid: sm, md, lg, xl, 2xl."; }
+}

@@ -1,0 +1,531 @@
+// Home-page composition — Figma reference: file UIwuMysrVwbhO6Qz2XKbLT,
+// 3 breakpoint frames: 46:304 (desktop 1920), 139:6238 (laptop 1440),
+// 139:7812 (mobile 390). Top-down: hero (with quick-jump band sibling),
+// featured properties, testimonials, FAQ, CTA strip.
+//
+// Section rhythm scales by breakpoint:
+//   mobile  (390):  30px between sections (60 total at boundaries)
+//   laptop  (1440): 50-60px between sections (100-120 total at boundaries)
+//   desktop (1920): 75px between sections (150 total at boundaries)
+
+@use '../tokens/breakpoints' as *;
+
+// ── Section vertical rhythm ──────────────────────────────────────────
+.home-featured,
+.home-testimonials,
+.home-faq {
+  padding: 50px 0;                              // mobile (raised from 30 per review)
+
+  > .l-section {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;                                  // mobile: heading → cards
+  }
+
+  @include from(lg) {                          // laptop
+    padding: 50px 0;
+    > .l-section { gap: 60px; }
+  }
+  @include from(xl) {                          // desktop
+    padding: 75px 0;
+    > .l-section { gap: var(--space-20); }      // 80px
+  }
+}
+
+// Mobile-only: add separation between the QJB and the first content section.
+// The QJB sits flush below the hero at mobile (no margin-bottom on the
+// quick-jump-band at base); adding margin-top to the first .home-* section
+// gives a clear seam.
+.home-featured {
+  margin-top: 30px;
+
+  @include from(lg) { margin-top: 0; }
+}
+
+// ── Property card ────────────────────────────────────────────────────
+.property-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;                                    // mobile
+  padding: 24px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);              // 12px
+  overflow: hidden;
+
+  @include from(lg) {                          // laptop
+    gap: 20px;
+    padding: 30px;
+  }
+  @include from(xl) {                          // desktop
+    gap: 30px;
+    padding: var(--space-10);                   // 40px
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: 210px;                              // mobile
+    border-radius: var(--radius-md);            // 10px
+    overflow: hidden;
+
+    img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    @include from(lg) {                        // laptop
+      height: 255px;
+    }
+    @include from(xl) {                        // desktop
+      height: auto;
+      aspect-ratio: 412 / 318;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;                                  // mobile
+    flex: 1 1 auto;
+
+    @include from(lg) { gap: 24px; }
+    @include from(xl) { gap: 30px; }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;                                   // mobile
+
+    @include from(lg) { gap: 4px; }
+    @include from(xl) { gap: var(--space-2); } // 8px (~6px Figma; snapped)
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 18px;                            // mobile
+    font-weight: 600;
+    line-height: var(--lh-normal);
+    color: var(--color-text);
+
+    a { color: inherit; text-decoration: none; }
+    a:hover { color: var(--color-primary-hover); }
+
+    @include from(lg) { font-size: var(--fs-lg); }  // 20px
+    @include from(xl) { font-size: var(--fs-xl); }  // 24px
+  }
+
+  &__excerpt {
+    margin: 0;
+    font-size: 14px;                            // mobile
+    font-weight: 500;
+    line-height: var(--lh-normal);
+    color: var(--color-text-dim);
+
+    @include from(lg) { font-size: 16px; }
+    @include from(xl) { font-size: var(--fs-md); } // 18px
+  }
+
+  &__read-more {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: flex-end;
+    gap: 30px;                                  // mobile
+    margin-top: auto;
+
+    @include from(lg) { gap: var(--space-10); } // 40px
+    @include from(xl) { gap: 50px; }
+  }
+
+  &__price-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  &__price-label {
+    font-size: 14px;                            // mobile + laptop
+    font-weight: 500;
+    color: var(--color-text-dim);
+    line-height: var(--lh-normal);
+
+    @include from(xl) { font-size: var(--fs-md); }
+  }
+
+  &__price {
+    font-size: 18px;                            // mobile
+    font-weight: 600;
+    color: var(--color-text);
+    line-height: var(--lh-normal);
+
+    @include from(lg) { font-size: var(--fs-lg); }
+    @include from(xl) { font-size: var(--fs-xl); }
+  }
+
+  &__cta {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+// ── Property stats (chip pill row) ───────────────────────────────────
+.property-stats {
+  display: flex;
+  flex-wrap: wrap;                              // mobile: chips can wrap
+  gap: 6px;
+
+  @include from(xl) { gap: 10px; flex-wrap: nowrap; }
+
+  &--detail { gap: var(--space-3); flex-wrap: wrap; }
+}
+
+.property-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);                          // 4px
+  padding: 6px 14px;                            // mobile + laptop
+  background: var(--color-bg-elev-1);
+  border: 1px solid var(--color-border);
+  border-radius: 28px;
+  color: var(--color-text);
+  font-size: 14px;                              // mobile + laptop
+  font-weight: 500;
+  line-height: var(--lh-normal);
+
+  @include from(xl) {                          // desktop
+    padding: 8px 14px;
+    font-size: var(--fs-md);                    // 18px
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;                                // mobile + laptop
+    height: 20px;
+    color: var(--color-text);
+
+    svg { width: 100%; height: 100%; display: block; }
+
+    @include from(xl) { width: 24px; height: 24px; }
+  }
+
+  &__label { white-space: nowrap; }
+}
+
+// ── Testimonial card ─────────────────────────────────────────────────
+.testimonial-card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;                                    // mobile
+  padding: 30px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);              // 10px
+
+  @include from(lg) {                          // laptop
+    gap: 30px;
+    padding: var(--space-10);                   // 40px
+  }
+  @include from(xl) {                          // desktop
+    gap: var(--space-10);                       // 40px
+    padding: 50px;
+    border-radius: var(--radius-lg);            // 12px
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;                                   // mobile
+    color: var(--color-text);
+
+    @include from(lg) { gap: 10px; }
+    @include from(xl) { gap: 14px; }
+  }
+
+  &__headline {
+    margin: 0;
+    font-size: 18px;                            // mobile
+    font-weight: 600;
+    line-height: var(--lh-normal);
+
+    @include from(lg) { font-size: var(--fs-lg); } // 20px
+    @include from(xl) { font-size: var(--fs-xl); } // 24px
+  }
+
+  &__quote {
+    margin: 0;
+    font-size: 14px;                            // mobile
+    font-weight: 500;
+    line-height: var(--lh-normal);
+
+    @include from(lg) { font-size: 16px; }
+    @include from(xl) { font-size: var(--fs-md); }
+  }
+
+  &__author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__avatar {
+    width: 50px;                                // mobile + laptop
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+
+    @include from(xl) { width: 60px; height: 60px; }
+  }
+
+  &__author-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: 16px;                            // mobile
+    font-weight: 500;
+    color: var(--color-text);
+    line-height: var(--lh-normal);
+
+    @include from(lg) { font-size: var(--fs-md); }  // 18px
+    @include from(xl) { font-size: var(--fs-lg); }  // 20px
+  }
+
+  &__handle {
+    margin: 0;
+    font-size: 14px;                            // mobile
+    font-weight: 500;
+    color: var(--color-text-dim);
+    line-height: var(--lh-normal);
+
+    @include from(lg) { font-size: 16px; }
+    @include from(xl) { font-size: var(--fs-md); }
+  }
+}
+
+// ── FAQ card ─────────────────────────────────────────────────────────
+.faq-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;                                    // mobile
+  padding: 30px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);              // 10px
+
+  @include from(lg) {                          // laptop
+    gap: 24px;
+    padding: var(--space-10);                   // 40px
+  }
+  @include from(xl) {                          // desktop
+    gap: 30px;
+    padding: 50px;
+    border-radius: var(--radius-lg);            // 12px
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 18px;                            // mobile
+    font-weight: 600;
+    line-height: var(--lh-normal);
+    color: var(--color-text);
+
+    @include from(lg) { font-size: var(--fs-lg); }
+    @include from(xl) { font-size: var(--fs-xl); }
+  }
+
+  &__body {
+    margin: 0;
+    font-size: 14px;                            // mobile
+    font-weight: 500;
+    line-height: var(--lh-normal);
+    color: var(--color-text-dim);
+    letter-spacing: -0.006em;
+
+    @include from(lg) { font-size: 16px; }
+    @include from(xl) { font-size: var(--fs-md); }
+  }
+
+  &__cta {
+    background: var(--color-bg-elev-1);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    padding: 14px 20px;                         // mobile + laptop
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: var(--lh-normal);
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+    width: 100%;                                // mobile: full-width
+    text-align: center;
+    display: inline-block;
+
+    &:hover { background: var(--color-bg-elev-2); border-color: var(--color-border-hover); }
+
+    @include from(lg) {
+      width: auto;
+    }
+    @include from(xl) {                        // desktop
+      padding: 18px var(--space-6);             // 18/24
+      border-radius: 10px;
+      font-size: var(--fs-md);                  // 18px
+    }
+  }
+}
+
+// ── 3-up carousel viewport + track ───────────────────────────────────
+.home-carousel {
+  overflow: hidden;
+}
+
+.home-grid {
+  display: flex;
+  gap: 20px;                                    // mobile + laptop card-row gap
+  transition: transform 0.4s ease;
+  will-change: transform;
+
+  > * {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+
+  // No `from(md)` step — Figma jumps from 1-up mobile directly to 3-up
+  // at laptop (the Figma mobile + laptop frames don't have an intermediate
+  // 2-up state for these grids).
+  @include from(lg) {                          // laptop
+    > * { flex-basis: calc((100% - 40px) / 3); }
+  }
+  @include from(xl) {                          // desktop
+    gap: 30px;
+    > * { flex-basis: calc((100% - 60px) / 3); }
+  }
+}
+
+// ── Pagination strip ──────────────────────────────────────────────────
+// Markup contract (single, used at all breakpoints):
+//   .home-pagination
+//     a.home-pagination__action       (only present on grids that pass a label/url)
+//     .home-pagination__controls
+//       button.home-pagination__btn   (prev)
+//       p.home-pagination__counter
+//       button.home-pagination__btn   (next)
+//
+// Mobile:  [View All]   [prev counter next]   — counter naturally between buttons.
+// Laptop+: [counter]                  [prev next] — counter absolute-positioned
+//                                                    to the left, controls on the right.
+//                                                    Action is hidden (moves into section heading).
+.home-pagination {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-dim);
+  gap: 12px;
+  flex-wrap: wrap;
+
+  @include from(xl) { padding-top: var(--space-5); } // 20px
+
+  // The "View All …" CTA only renders inside the pagination at mobile
+  // (the laptop+ design moves it into the section heading row).
+  &__action {
+    background: var(--color-bg-elev-1);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: var(--lh-normal);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    transition: border-color 0.15s, background-color 0.15s;
+
+    &:hover { background: var(--color-bg-elev-2); border-color: var(--color-border-hover); }
+
+    @include from(lg) { display: none; }       // laptop+ hide (action is in heading row)
+  }
+
+  &__counter {
+    margin: 0;
+    font-size: 14px;                            // mobile (sits inside controls group)
+    font-weight: 500;
+    line-height: var(--lh-normal);
+
+    strong {
+      color: var(--color-text);
+      font-weight: 500;
+    }
+
+    // Laptop+: extract counter from inside controls and position it on
+    // the left side of the pagination strip.
+    @include from(lg) {
+      position: absolute;
+      left: 0;
+      top: 16px;
+      font-size: 16px;
+    }
+    @include from(xl) {
+      top: var(--space-5);                      // 20px (matches padding-top)
+      font-size: var(--fs-lg);                  // 20px
+    }
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;                          // push right at all breakpoints
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;                                // mobile + laptop
+    height: 44px;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 69px;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+
+    &:hover:not([disabled]) {
+      background: var(--color-bg-elev-1);
+      border-color: var(--color-border-hover);
+    }
+
+    &--active { background: var(--color-bg-elev-1); }
+
+    &[disabled] { opacity: 0.4; cursor: default; }
+
+    svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    @include from(xl) {                        // desktop
+      width: 58px;
+      height: 58px;
+      padding: 14px;
+      svg { width: 30px; height: 30px; }
+    }
+  }
+}

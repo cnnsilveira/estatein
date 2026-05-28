@@ -1,0 +1,147 @@
+// Global CTA strip (Figma 181:2 / 181:358 / 181:1071). Full-bleed bordered
+// band with two decorative dotted-grid backgrounds anchored to the corners.
+//
+// Four breakpoint sizes (mirrors layout/_container.scss polish pattern):
+//   mobile (390):   px-16 py-50, column flex, gap-30, button w-full
+//                   decorations: right-bottom 398×217 / left rotated 522×284
+//   laptop (1440):  px-80 py-60, row flex items-center, gap-150 text/button
+//   compressed-desktop (1280-1699): inherits laptop px-80, bumps py to 100 + gap to 250
+//   wide-desktop polish (1700+):    px-162 to match Figma 1920 brand width
+
+@use '../tokens/breakpoints' as *;
+
+.cta-strip {
+  position: relative;
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
+  padding: 50px 16px;                           // mobile
+
+  @include from(lg) {                          // laptop — px-80 carries through compressed-desktop
+    padding: 60px 80px;
+  }
+  @include from(xl) {                          // compressed-desktop — bump vertical only
+    padding-block: var(--space-25);             // 100
+  }
+  @media (min-width: 1700px) {                  // wide-desktop polish — Figma 1920 brand gutter
+    padding-inline: 162px;
+  }
+
+  // Decorative backgrounds — sizes and positions match Figma per breakpoint.
+  &__bg {
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+
+    &--left {
+      // Mobile: left side rotated 90deg, sits at top-left
+      left: -21px;
+      top: -110px;
+      width: 284px;
+      height: 522px;
+      transform: rotate(90deg) translateY(0);
+      transform-origin: top left;
+
+      @include from(lg) {                      // laptop
+        left: 0;
+        top: auto;
+        bottom: -1px;
+        width: 474px;
+        height: 258px;
+        transform: none;
+      }
+      @include from(xl) {                      // desktop
+        width: 566px;
+        height: 308px;
+        left: -20px;
+      }
+    }
+
+    &--right {
+      right: -50px;                             // mobile
+      bottom: -51px;
+      width: 398px;
+      height: 217px;
+      transform: scaleY(-1) rotate(180deg);
+
+      @include from(lg) {                      // laptop
+        right: -14px;
+        bottom: -22px;
+        width: 569px;
+        height: 310px;
+      }
+      @include from(xl) {                      // desktop
+        right: -92px;
+        bottom: -64px;
+        width: 725px;
+        height: 394px;
+      }
+    }
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;                     // mobile
+    gap: 30px;
+
+    @include from(lg) {                        // laptop
+      flex-direction: row;
+      align-items: center;
+      gap: 150px;
+    }
+    @include from(xl) {                        // desktop
+      gap: 250px;
+    }
+  }
+
+  &__copy {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;                                   // mobile
+
+    @include from(lg) { gap: 10px; }
+    @include from(xl) { gap: 14px; }
+  }
+
+  &__eyebrow {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: var(--fs-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 28px;                            // mobile
+    line-height: var(--lh-normal);
+    font-weight: 600;
+    color: var(--color-text);
+
+    @include from(lg) { font-size: 38px; }     // laptop
+    @include from(xl) { font-size: var(--fs-4xl); } // desktop 48
+  }
+
+  &__body {
+    margin: 0;
+    font-size: 14px;                            // mobile
+    line-height: var(--lh-normal);
+    font-weight: 500;
+    color: var(--color-text-dim);
+
+    @include from(lg) { font-size: 16px; }
+    @include from(xl) { font-size: var(--fs-md); }
+  }
+
+  &__button {
+    flex-shrink: 0;
+    width: 100%;                                // mobile: full-width
+
+    @include from(lg) { width: auto; }
+  }
+}

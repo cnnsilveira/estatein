@@ -1,0 +1,38 @@
+// Paginated archive footer — total count on the left, prev/page-numbers/
+// next on the right. `.current` is the WP-default class applied by
+// `paginate_links()` to the active page.
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-10);
+
+  &__count {
+    color: var(--color-text-dim);
+    font-size: var(--fs-sm);
+  }
+
+  &__nav {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  &__nav a,
+  &__nav span {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--fs-sm);
+    color: var(--color-text);
+
+    &.current {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+    }
+  }
+}

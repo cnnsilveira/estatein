@@ -1,0 +1,407 @@
+// Metabox UIs — shared across the Property CPT edit screen and the per-page
+// meta panels (Home / About / Services / Contact). Originally property-only,
+// expanded to cover .estatein-pm-row repeaters used by PageMeta::render_about
+// (values / achievements), render_home / render_services (quick-jump-band),
+// and the step repeater.
+
+.estatein-meta {
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+
+    // Each cell is a <p> wrapping label + input. Drop WP's default <p>
+    // margins so the grid `gap` is the only thing controlling cell spacing.
+    p {
+      margin: 0;
+    }
+
+    // Inputs in the 4-up row (bedrooms / bathrooms / area / build year)
+    // don't carry .regular-text or .large-text, so without this they render
+    // at browser-default ~120px width inside their 1fr grid cell, leaving
+    // large empty stretches between fields. Future fields added to the
+    // row inherit the rule automatically.
+    input,
+    textarea,
+    select {
+      width: 100%;
+      box-sizing: border-box;
+    }
+  }
+}
+
+// Shared repeater row. The class covers two shapes:
+//  - Key Features (PropertyMeta): single input + remove button.
+//  - Stats repeater (Home Hero Stats / About Journey Stats): 2 inputs + remove.
+// Default is the simpler 2-column shape; `:has(input + input)` switches to
+// the 3-column template when a second input is present, so the same class
+// handles both without per-shape modifier classes.
+.estatein-repeater {
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: start;
+    margin-bottom: 6px;
+
+    &:has(> input + input) {
+      grid-template-columns: minmax(100px, 1fr) minmax(140px, 2fr) auto;
+    }
+
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    [data-js-remove] {
+      align-self: start;
+      margin-top: 4px;
+      text-decoration: none;
+    }
+  }
+  &__remove { color: #b32d2e; }
+}
+
+// Add-row button alignment — any `<p>` whose direct child is an add button
+// right-aligns. Content-based selector covers every repeater style in the
+// project (PageMeta `[data-js="repeater"]`, PropertyMeta's pricing breakdown
+// with its per-category add buttons, and any future repeater that wraps
+// its add button in `<p>` — no per-pattern selector update needed).
+p:has(> [data-js-add]) {
+  text-align: right;
+  margin: 8px 0 0;
+}
+
+// Per-page meta repeaters — value / achievement / step / quick-jump-band.
+// Default 4-column layout (small-first-field | title | body | remove).
+// The 5-field quick-jump-band variant (icon | title | subtitle | url | remove)
+// is detected via :has(input[type="url"]) so no PHP markup change is needed.
+.estatein-pm-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 110px) minmax(140px, 1fr) minmax(180px, 2fr) auto;
+  gap: 10px;
+  align-items: start;
+  margin-bottom: 8px;
+
+  // Card-like treatment — each row reads as a discrete unit rather than 3-4
+  // disconnected fields floating in space.
+  padding: 10px 12px;
+  border: 1px solid #e5e5e7;
+  border-radius: 4px;
+  background: #fff;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    border-color: #c3c4c7;
+    background: #fbfbfc;
+  }
+
+  &:has(input[type="url"]) {
+    grid-template-columns: minmax(80px, 110px) 1fr 1fr 1fr auto;
+  }
+
+  // Standard 56px min-height across every interactive cell in the row —
+  // matches .estatein-image-picker--compact .preview's min-height, so the
+  // icon-picker, title input, and body textarea visually align as one row.
+  input,
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    min-height: 56px;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  // Subtler remove button — neutral by default, turns red on hover to
+  // confirm intent rather than shouting at the editor by default.
+  [data-js-remove] {
+    align-self: start;
+    margin-top: 4px;
+    text-decoration: none;
+    color: #8c8f94;
+    transition: color 0.15s;
+
+    &:hover,
+    &:focus {
+      color: #b32d2e;
+    }
+  }
+}
+
+// Section headings inside the metabox — auto-numbered chips + sticky
+// positioning so the section context stays visible while scrolling through
+// long page-meta panels (About has 8 sections, Home has 5+).
+#estatein_page_meta {
+  counter-reset: estatein-section;
+
+  h3 {
+    counter-increment: estatein-section;
+    margin: 24px 0 10px;
+    padding: 8px 0 6px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #1d2327;
+    border-bottom: 1px solid #dcdcde;
+
+    // Sticky: pins the section title to the top of the viewport while the
+    // editor scrolls within its section. The WP admin bar is 32px on desktop
+    // and 46px at <=782px viewport widths, so the offset has to follow suit
+    // or the heading overlaps the bar on iPad / phone admin sessions.
+    position: sticky;
+    top: 32px;
+    background: #fff;
+    z-index: 1;
+
+    @media screen and (max-width: 782px) {
+      top: 46px;
+    }
+
+    // Numbered chip — generated from the counter, gives editors a quick
+    // visual anchor and a way to reference "section 03" / "section 05".
+    &::before {
+      content: counter(estatein-section, decimal-leading-zero);
+      display: inline-block;
+      margin-right: 8px;
+      padding: 2px 6px;
+      background: #2271b1;
+      color: #fff;
+      border-radius: 3px;
+      font-size: 11px;
+      letter-spacing: 0;
+      vertical-align: 1px;
+    }
+  }
+
+  // First h3 in the panel shouldn't have a top margin — it's already inside
+  // the metabox's own padding.
+  h3:first-child {
+    margin-top: 0;
+  }
+}
+
+// CTA field pairs — label + URL displayed side-by-side as a 2-column grid,
+// inside a card that mirrors the .estatein-pm-row treatment so each CTA
+// reads as a discrete unit (same visual language as the Quick-Jump Band
+// rows above). The data layer stays atomic (4 fields); the UI groups
+// them as 2 logical CTAs.
+.estatein-cta-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+
+  padding: 10px 12px;
+  border: 1px solid #e5e5e7;
+  border-radius: 4px;
+  background: #fff;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    border-color: #c3c4c7;
+    background: #fbfbfc;
+  }
+
+  > p {
+    margin: 0;
+  }
+}
+
+// Subsection heading inside a page-meta section — lighter than the
+// numbered h3 chip, used for groupings like "Primary CTA" beneath
+// "01 HERO". Doesn't share the h3 counter/sticky behavior because the
+// existing rule only targets `h3`, not other heading levels.
+#estatein_page_meta .estatein-pm-subhead {
+  margin: 14px 0 6px;
+  padding: 0;
+  border-bottom: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #646970;
+}
+
+// Hide the classic-editor content textarea on locked-template pages. The
+// PageMeta panel is the editing surface; templates don't call the_content()
+// for these pages, so the textarea is vestigial. Scoped via :has() to the
+// presence of #estatein_page_meta, so CPTs that legitimately use the editor
+// (Property, Faq) keep their #postdivrich intact.
+body:has(#estatein_page_meta) #postdivrich {
+  display: none;
+}
+
+// Sidebar metabox normalisation. WP core's Page Attributes leaves Parent /
+// Template / Order controls at default widths (~150px), and Publish's
+// "Preview Changes" sits in its natural button width — both create awkward
+// empty stretches next to our widefat-class SEO Overrides inputs. Stretch
+// the core controls so the sidebar reads as one consistent column. Scoped
+// to #side-sortables so a user-dragged metabox in the main column keeps
+// its native widths.
+#side-sortables {
+  #parent_id,
+  #page_template,
+  #menu_order {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  #post-preview {
+    display: block;
+    width: 100%;
+  }
+}
+
+.estatein-pricing {
+  &__cat {
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: #f6f7f7;
+
+    summary { cursor: pointer; user-select: none; padding: 4px 0; }
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 2fr auto;
+    gap: 8px;
+    align-items: center;
+    margin: 6px 0;
+  }
+  &__remove { color: #b32d2e; }
+  &__count { color: #50575e; font-weight: normal; }
+}
+
+.estatein-gallery-picker {
+  &__thumbs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 6px;
+    margin: 10px 0;
+  }
+  &__thumb img {
+    width: 100%;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 4px;
+    display: block;
+  }
+}
+
+.estatein-image-picker {
+  &__preview {
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    img {
+      max-width: 120px;
+      max-height: 80px;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+  }
+}
+
+// Compact variant — fits inside the ~110px first column of an
+// .estatein-pm-row repeater (About / Home / Services / Contact page-meta
+// icon fields). Replaces the previous "type the attachment ID by hand"
+// input with a real WP-media picker.
+.estatein-image-picker--compact {
+  position: relative;
+
+  // Preview area is a real <button> doubling as the open trigger. Strips
+  // default button chrome and keeps the dashed-placeholder look.
+  .estatein-image-picker__preview {
+    appearance: none;
+    -webkit-appearance: none;
+    font-family: inherit;
+    cursor: pointer;
+    width: 100%;
+    min-height: 56px;
+    margin: 0;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed #c3c4c7;
+    border-radius: 4px;
+    background: #f6f7f7;
+    color: #8c8f94;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+
+    // Saved state: render the thumbnail capped at 44px tall so the row
+    // height stays predictable. (No need for pointer-events on the img —
+    // the parent <button> natively delegates inner-content clicks to itself.)
+    img {
+      max-width: 100%;
+      max-height: 44px;
+      border-radius: 0;
+    }
+
+    // Empty-state placeholder. Renders by default, suppressed when the
+    // button contains an <img>. Uses :has(img) instead of :empty because
+    // the server-rendered button has whitespace inside (PHP indentation)
+    // which disqualifies it from :empty. :has(img) asks the right
+    // question — "does this hold a selection?" — and works regardless.
+    &::before {
+      content: 'Choose';
+    }
+    &:has(img)::before {
+      content: none;
+    }
+
+    &:hover,
+    &:focus {
+      border-color: #2271b1;
+      background: #f0f6fc;
+      color: #2271b1;
+      outline: none;
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 1px #2271b1, 0 0 0 3px rgba(34, 113, 177, 0.3);
+    }
+  }
+
+  // Clear `×` — top-right corner of the picker, only visible when the
+  // preview holds an image (selector below). Hidden by default via
+  // opacity + pointer-events so it can't be clicked when meaningless.
+  [data-js-clear] {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    color: #8c8f94;
+    text-decoration: none;
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 6px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 3px;
+    opacity: 0;
+    pointer-events: none;
+    transition: color 0.15s, opacity 0.15s, background-color 0.15s;
+
+    &:hover,
+    &:focus {
+      color: #b32d2e;
+      background: #fff;
+    }
+  }
+
+  // Show clear `×` only when the *preview* holds an image. Scoped to
+  // .preview img specifically so a future change (e.g. SVG placeholder
+  // as <img>) doesn't falsely activate the clear control on empty rows.
+  &:has(.estatein-image-picker__preview img) [data-js-clear] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

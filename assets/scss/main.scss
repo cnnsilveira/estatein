@@ -1,0 +1,49 @@
+// Estatein theme — main bundle entry point.
+// Compile order matters: tokens → base → layout → components → pages.
+
+// 1. Tokens (CSS custom properties + Sass maps) — must come first.
+@use 'tokens/colors';
+// Aliased: tokens/typography and base/typography would otherwise collide on the default `typography` namespace.
+@use 'tokens/typography' as typography-tokens;
+@use 'tokens/spacing';
+@use 'tokens/breakpoints';
+
+// 2. Base — reset, typography defaults, a11y utilities, @font-face.
+@use 'base/reset';
+@use 'base/typography' as typography-base;
+@use 'base/accessibility';
+@use 'base/fonts';
+
+// 3. Layout — containers, header/footer shells.
+@use 'layout/container';
+@use 'layout/header';
+@use 'layout/footer';
+
+// 4. Components — reusable UI atoms and behaviour blocks.
+@use 'components/button';
+@use 'components/card';
+@use 'components/tag';
+@use 'components/stars';
+@use 'components/stat';
+@use 'components/form';
+@use 'components/accordion';
+@use 'components/tabs';
+@use 'components/gallery';
+@use 'components/carousel';
+@use 'components/pagination';
+@use 'components/section-heading';
+@use 'components/section-divider';
+@use 'components/hero';
+@use 'components/cta-strip';
+@use 'components/dotted-bg';
+@use 'components/nav';
+@use 'components/icon-cell';
+@use 'components/quick-jump-band';
+
+// 5. Pages — page-specific composition (lowest specificity rules).
+@use 'pages/home';
+@use 'pages/about';
+@use 'pages/services';
+@use 'pages/contact';
+@use 'pages/properties';
+@use 'pages/property';

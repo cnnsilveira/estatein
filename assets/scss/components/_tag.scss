@@ -1,0 +1,19 @@
+// Pill-shaped tag — section eyebrows, category chips. `--purple` lifts to
+// the brand accent for "important" tags (featured properties etc.).
+
+.tag {
+  display: inline-block;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--color-bg-elev-2);
+  color: var(--color-text-dim);
+
+  &--purple {
+    background: var(--color-primary-mute);
+    color: var(--color-primary);
+  }
+}

@@ -1,0 +1,31 @@
+// Color tokens — exposed as CSS custom properties so JS / runtime can
+// read them. --color-primary is overridden by the Customizer setting from
+// Stage 8 via a `<style>` block in wp_head.
+
+:root {
+  // Backgrounds.
+  --color-bg:         #141414;
+  --color-bg-elev-1:  #1A1A1A;
+  --color-bg-elev-2:  #262626;
+  --color-bg-card:    #1A1A1A;
+
+  // Surfaces & borders.
+  --color-border:       #262626;
+  --color-border-hover: #333333;
+
+  // Text.
+  --color-text:            #FFFFFF;
+  --color-text-dim:        #999999;
+  --color-text-faint:      #666666;
+  --color-text-on-primary: #ffffff;
+
+  // Accent (Customizer-overridden).
+  --color-primary:       #703BF7;
+  --color-primary-hover: #A685FA;
+  --color-primary-mute:  rgba(112, 59, 247, 0.12);
+
+  // Semantic.
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger:  #ef4444;
+}

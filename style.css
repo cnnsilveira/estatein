@@ -1,0 +1,20 @@
+/*
+Theme Name: Estatein
+Theme URI: https://estatein.ddev.site
+Author: Caio Nunes
+Author URI: https://github.com/cnnsilveira
+Description: Custom WordPress theme for the Estatein real-estate site. Pixel-perfect implementation of the Figma template at https://www.figma.com/community/file/1314076616839640516.
+Version: 0.1.0
+Requires at least: 6.5
+Tested up to: 6.9
+Requires PHP: 8.2
+License: GPL v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: estatein
+Tags: real-estate, custom, dark
+*/
+
+/*
+ * Actual styles ship via assets/dist/main.css (enqueued by Estatein\Theme\Assets).
+ * This file exists solely so WordPress recognises the theme.
+ */

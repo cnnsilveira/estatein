@@ -1,0 +1,21 @@
+{
+    "name": "caionunes/estatein-theme",
+    "description": "Custom WordPress theme for the Estatein real-estate Figma template.",
+    "type": "wordpress-theme",
+    "license": "GPL-2.0-or-later",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Estatein\\Theme\\": "src/"
+        }
+    },
+    "require": {
+        "php": ">=8.2"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "allow-plugins": {}
+    }
+}

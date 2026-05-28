@@ -1,0 +1,367 @@
+// Site footer — brand block (logo + email capture) + 5 link columns at
+// desktop. At mobile + laptop the columns collapse into a 2-row pattern
+// with vertical-line dividers between adjacent columns and a bottom
+// border under each. Markup contract: `templates/parts/footer-columns.php`.
+//
+// Layout per tier (post-R1-v2 footer responsiveness fix):
+//   0-1279   (mobile + laptop): top px-16 py-50 column-stack gap-50
+//                               brand w-full, columns wrap 2-up with dividers
+//   1280-1439 (xl tier):        top p-80 gap-60 brand-w-326, 5-up columns (tight)
+//   1440+    (2xl polish):      top p-80 gap-80 brand-w-326, 5-up columns
+//   1700+    (desktop ideal):   top px-162 py-100 brand-w-538, 5-up columns
+//
+// The 5-up row only kicks in at 1280+ because below that the columns
+// overflow even with reduced gaps; below 1280 the column-stack pattern
+// from the mobile layout carries through.
+
+@use '../tokens/breakpoints' as *;
+
+.site-footer {
+  background: var(--color-bg);                  // #141414
+  color: var(--color-text);
+
+  // ─── Top container ─────────────────────────────────────────────────
+  &__container {
+    display: flex;
+    flex-direction: column;                     // mobile + laptop
+    align-items: flex-start;
+    gap: 50px;
+    padding: 50px 16px;
+
+    @include from(xl) {                        // desktop tier (1280+): row layout kicks in
+      flex-direction: row;
+      gap: 60px;                                // tighter to fit 1280-1439
+      padding: 80px;
+    }
+    @include from(2xl) {                       // 1440+: relax gap back to Figma laptop
+      gap: 80px;
+    }
+    @media (min-width: 1700px) {               // wide desktop: Figma desktop padding
+      padding: 100px 162px;
+    }
+  }
+
+  // ─── Brand column (logo + email capture) ───────────────────────────
+  &__brand {
+    flex: 0 0 auto;
+    width: 100%;                                // mobile + laptop
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+
+    @include from(xl) {                        // desktop tier (1280+)
+      width: 326px;
+      gap: 24px;
+    }
+    @media (min-width: 1700px) {               // wide desktop: Figma desktop brand size
+      width: 538px;
+      gap: 30px;
+    }
+  }
+
+  &__logo {
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-text);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1;
+    text-decoration: none;
+    letter-spacing: -0.02em;
+
+    @include from(lg) { font-size: 24px; }
+    @include from(xl) { font-size: 26px; }
+  }
+
+  &__logo-img {
+    max-height: 34px;
+    width: auto;
+    display: block;
+
+    @include from(xl) { max-height: 48px; }
+  }
+
+  &__tagline {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: var(--fs-md);
+    line-height: var(--lh-normal);
+  }
+
+  // Email capture box — full-width at mobile/laptop, no fixed width.
+  &__email {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;                                // mobile
+    padding: 14px 20px;
+    background: var(--color-bg);                // #141414
+    border: 1px solid var(--color-border);      // #262626
+    border-radius: 8px;
+
+    @include from(lg) {                        // laptop
+      width: 305px;
+      gap: 6px;
+    }
+    @include from(xl) {                        // desktop
+      width: 423px;
+      padding: 18px 24px;
+      gap: 10px;
+      border-radius: var(--radius-lg);          // 12px
+    }
+  }
+
+  &__email-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    color: var(--color-text-dim);
+
+    svg { width: 100%; height: 100%; display: block; }
+
+    @include from(xl) { width: 24px; height: 24px; }
+  }
+
+  // CF7 emits its own `<div class="wpcf7">` + `<form>` wrappers around
+  // the `.email-capture` flex row. Flatten them so the wrappers don't
+  // hijack the row's width or break alignment with the envelope icon.
+  &__email .wpcf7 {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+  &__email .wpcf7-form {
+    margin: 0;
+    display: flex;
+    align-items: center;
+  }
+  // Email input — 14px at mobile + laptop (matches Figma small-frame inputs).
+  &__email input[type="email"],
+  &__email input[type="text"] {
+    font-size: 14px;
+    line-height: var(--lh-normal);
+
+    @include from(xl) { font-size: var(--fs-md); }  // desktop 18px
+  }
+  // Hidden fields (CSRF/nonce) — keep inputs functional, drop visual box.
+  &__email .hidden-fields-container {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+  // SR-only / error wrappers — keep accessible, don't allow layout space.
+  &__email .screen-reader-response,
+  &__email .wpcf7-response-output { position: absolute; left: -9999px; }
+
+  // ─── Link columns ──────────────────────────────────────────────────
+  // 0-1279: 2-up wrapping grid with column dividers via ::after + bottom
+  // border per column (matches Figma 181:1454 pattern; carries through laptop).
+  // 1280+ : 5-up flex with space-between.
+  &__columns {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;                            // mobile + laptop
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 20px;
+
+    @include from(xl) {                        // desktop tier (1280+)
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: var(--space-8);
+    }
+  }
+
+  &__column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    flex: 1 1 calc(50% - 20px);                 // mobile + laptop: 2-up
+    min-width: 0;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--color-border);
+    position: relative;
+
+    // Vertical divider between adjacent columns at 0-1279 — sits in the
+    // gap between this column and the next. Hidden on the last col of
+    // each row.
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: -10px;
+      width: 1px;
+      height: 100%;
+      background: var(--color-border);
+    }
+
+    @include from(xl) {                        // desktop tier (1280+)
+      flex: 0 0 auto;
+      gap: 24px;
+      padding-bottom: 0;
+      border-bottom: 0;
+
+      &::after { display: none; }
+    }
+    @media (min-width: 1700px) {               // wide desktop
+      gap: 30px;
+    }
+  }
+
+  &__heading {
+    margin: 0;
+    color: var(--color-text-dim);               // #999
+    font-size: 16px;                            // mobile + laptop
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -0.006em;
+    text-transform: none;
+
+    @include from(xl) { font-size: 18px; }     // desktop tier
+    @media (min-width: 1700px) { font-size: var(--fs-lg); } // wide desktop 20px
+  }
+
+  &__menu {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;                                   // mobile + laptop
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      color: var(--color-text);
+      font-size: 14px;                          // mobile + laptop
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: -0.006em;
+      text-decoration: none;
+      transition: color 0.15s;
+
+      &:hover { color: var(--color-primary-hover); }
+    }
+
+    li { list-style: none; }
+
+    @include from(xl) {                        // desktop tier
+      gap: 16px;
+      a { font-size: 16px; }
+    }
+    @media (min-width: 1700px) {               // wide desktop
+      gap: 20px;
+      a { font-size: var(--fs-md); }
+    }
+  }
+
+  // ─── Bottom strip ──────────────────────────────────────────────────
+  // 0-1279: column (socials centered, then sublinks centered, both gap-20)
+  // 1280+ : row (sublinks left, socials right)
+  &__bottom {
+    background: var(--color-bg-elev-1);         // #1A1A1A
+    padding: 20px 16px;                         // mobile + laptop
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    @include from(xl) {                        // desktop tier
+      flex-direction: row;
+      align-items: center;
+      padding: 12px 80px;
+      gap: var(--space-6);
+    }
+    @media (min-width: 1700px) {               // wide desktop
+      padding: 16px 162px;
+    }
+  }
+
+  &__sublinks {
+    display: flex;
+    flex-direction: column;                     // mobile + laptop: stacked centered
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -0.006em;
+    order: 2;                                   // mobile + laptop: socials first
+
+    a { color: inherit; text-decoration: none; transition: color 0.15s; }
+    a:hover { color: var(--color-primary-hover); }
+
+    @include from(xl) {                        // desktop tier
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 20px;
+      padding: 10px 0;
+      order: 0;
+    }
+    @media (min-width: 1700px) {               // wide desktop
+      gap: 38px;
+      font-size: var(--fs-md);
+    }
+  }
+
+  &__socials {
+    display: flex;
+    align-items: center;
+    justify-content: center;                    // mobile + laptop centered
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    order: 1;
+
+    li { list-style: none; }
+
+    @include from(xl) {                        // desktop tier
+      justify-content: flex-end;
+      padding: 10px 0;
+      order: 0;
+    }
+    @media (min-width: 1700px) { gap: 10px; }  // wide desktop
+  }
+
+  &__social {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;                              // mobile + laptop (larger touch target)
+    background: var(--color-bg);                // #141414
+    border-radius: 58px;
+    color: var(--color-text);
+    transition: background-color 0.15s, color 0.15s;
+
+    svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    &:hover {
+      background: var(--color-bg-elev-2);
+      color: var(--color-primary-hover);
+    }
+
+    @include from(xl) {                        // desktop tier
+      padding: 10px;
+    }
+    @media (min-width: 1700px) {               // wide desktop
+      padding: 14px;
+      svg { width: 24px; height: 24px; }
+    }
+  }
+}

@@ -1,0 +1,865 @@
+// About page — pixel-perfect rebuild against Figma frame 89:5151
+// (1920×6022). Desktop-first. Section gutter is 150px between every
+// pair of sections (Figma stack rhythm), top of hero sits 100px below
+// the header. CTA + Footer are global (already shipped); this file
+// covers Journey → Values → Achievements → Process → Team → Clients.
+
+@use '../tokens/breakpoints' as *;
+
+// ── Page rhythm ──────────────────────────────────────────────────────
+// 4-tier polish pattern (mirrors layout/_footer.scss):
+//   mobile           → 80px   (Figma mobile frame, 390 — gap between sections)
+//   lg  (1024+)      → 120px  (Figma laptop frame, 1440)
+//   xl  (1280-1699)  → 120px  carried through compressed-desktop
+//   1700+ polish     → 150px  (Figma desktop frame, 1920)
+.hero--journey + section,
+section.about-values + section,
+section.about-achievements + section,
+section.about-process + section,
+section.about-team + section {
+    margin-top: 80px;
+    @include from(lg) { margin-top: 120px; }
+    @media (min-width: 1700px) { margin-top: 150px; }
+}
+
+// Spacing below the last section (Clients) before the global CTA strip.
+.about-clients.l-section {
+    margin-bottom: 80px;
+    @include from(lg) { margin-bottom: 120px; }
+    @media (min-width: 1700px) { margin-bottom: 150px; }
+}
+
+// Hero pad-top: 50px at mobile (Figma mobile: hero box y=196, header
+// ends ~146 → ~50px gap), 100px at lg+ where the design has more breath.
+.hero--journey {
+    padding-top: 50px;
+    padding-bottom: 0;
+    @include from(lg) { padding-top: 100px; }
+}
+
+// ── Our Journey (hero) ───────────────────────────────────────────────
+// Mobile: image card on top, text + stats below (Figma mobile frame).
+// Laptop+ (1024+): two-column flush layout — copy on the left, media on
+// the right, 80px gap (Figma laptop and desktop frames).
+.hero--journey {
+    .hero__inner {
+        display: grid;
+        gap: var(--space-10);
+        grid-template-columns: 1fr;
+
+        // minmax(0, 1fr) prevents the stats grid's intrinsic min-content
+        // size from pushing the left track past its share — without this
+        // the right (image) column is squeezed at narrow laptop widths.
+        @include from(lg) {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 80px;
+            align-items: stretch;
+        }
+    }
+
+    // space-between pushes title/body to the top of the column and the
+    // stats row to the bottom — matches Figma layout/desktop frames. With
+    // justify-content:center the text floated in the middle of the tall
+    // column whenever min-height exceeded content height.
+    .hero__copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 40px;
+    }
+
+    .hero__text {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    // Sparkle decoration — same 30px / 18px / 8.4px cluster as
+    // section-heading. Sits 40px above the title, 20px left.
+    .hero__sparkle {
+        position: absolute;
+        top: -40px;
+        left: -20px;
+        width: 68.4px;
+        height: 30px;
+        color: var(--color-text-faint); // #666
+        pointer-events: none;
+    }
+    .hero__sparkle-star {
+        position: absolute;
+        display: block;
+        &--lg { top: 0;       left: 0;    width: 30px;   height: 30px; }
+        &--md { top: 6px;     left: 36px; width: 18px;   height: 18px; }
+        &--sm { top: 10.8px;  left: 60px; width: 8.4px;  height: 8.4px; }
+    }
+
+    .hero__title {
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.4;
+        font-weight: 600;
+        color: #fff;
+        @include from(lg) { font-size: 48px; line-height: 1.5; }
+    }
+
+    .hero__body {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.5;
+        font-weight: 500;
+        color: #999;
+        @include from(lg) { font-size: 18px; }
+    }
+
+    // Mobile stats: 2 stats side-by-side, 3rd spans full row (Figma mobile
+    // frame: 171+16+171 row, then full-width row). Laptop+: 3-up.
+    .hero__stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+
+        > :nth-child(3) { grid-column: 1 / -1; }
+
+        @include from(lg) {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+
+            > :nth-child(3) { grid-column: auto; }
+        }
+    }
+    .stat--card {
+        padding: 20px;
+        background: #1a1a1a;
+        border: 1px solid #262626;
+        border-radius: 12px;
+        gap: 2px;
+        @include from(lg) { padding: 24px; }
+    }
+    .stat__value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1.3;
+        @include from(lg) { font-size: 40px; line-height: 1.5; }
+    }
+    .stat__label {
+        font-size: 14px;
+        font-weight: 500;
+        color: #999;
+        line-height: 1.5;
+        @include from(lg) { font-size: 18px; }
+    }
+
+    .hero__media {
+        position: relative;
+        background: #141414;
+        border: 1px solid #262626;
+        border-radius: 12px;
+        overflow: hidden;
+        // Image card renders FIRST at mobile (above text+stats) per Figma
+        // mobile frame. At lg+ the side-by-side grid restores natural DOM
+        // order (copy on left, media on right).
+        order: -1;
+        min-height: 310px;                                    // mobile frame Sub Container height.
+        @include from(lg) { order: 0; min-height: 440px; }   // laptop frame (1440): Container height 435.
+        @media (min-width: 1700px) { min-height: 546px; }     // desktop frame (1920) polish.
+    }
+    // Blueprint backdrop. SVG strokes are #333 on transparent — visible
+    // as faint lines against the near-black card bg without any filter
+    // or blend trickery.
+    .hero__abstract {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 1;
+        pointer-events: none;
+        z-index: 0;
+    }
+    // Image sits over the backdrop in normal flow so the surrounding
+    // negative space reveals the blueprint. `object-fit: contain` keeps
+    // editor uploads from being cropped or stretched.
+    .hero__image {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        }
+    }
+}
+
+// ── Section heading helper — About-page overrides ───────────────────
+// Figma pads the heading right by 300px so the body stays narrow even
+// at the 1596px content width — but ONLY at the desktop frame. At
+// laptop content widths (~1280) the 300px is still tolerable, but at
+// mobile (358 content) it would leave 58px of usable text width and
+// wrap each word to its own line. Scope to lg+ via :where for low
+// specificity.
+:where(.about-achievements, .about-process, .about-team, .about-clients) > .section-heading {
+    max-width: none;
+    @include from(lg) {
+        .section-heading__copy { padding-right: 300px; }
+    }
+}
+
+// ── Our Values ───────────────────────────────────────────────────────
+// Two-column layout: 517px heading column + 1fr panel column, 80px gap.
+// Panel is a single bordered card with a 10px outer ring (#191919) and
+// 60px padding. Inside, a 2×2 grid of value items separated by 1px
+// dividers (horizontal full-width, vertical between columns).
+.about-values {
+    &__row {
+        display: grid;
+        gap: 40px;
+        grid-template-columns: 1fr;
+        align-items: center;
+        // Side-by-side only from the Figma laptop frame (1440) up.
+        // Below that, the fixed 517px heading column would squeeze the
+        // panel too tight (cards ~160 wide, titles wrap). Stack instead.
+        @include from(2xl) { grid-template-columns: 517px 1fr; gap: 80px; }
+    }
+    // Mobile: 24px panel padding, 40px stack gap, no inset ring (the
+    // 10px ring + 60 padding look would consume most of the viewport
+    // width at 390). Laptop frame (1440) restores the Figma laptop spec.
+    &__panel {
+        background: #141414;
+        border: 1px solid #262626;
+        border-radius: 12px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+
+        @include from(2xl) {
+            box-shadow: 0 0 0 10px #191919;
+            padding: 60px;
+            gap: 30px;
+        }
+    }
+    // Mobile: cards in a pair stack vertically, no center separator.
+    // At 2xl+ the Figma laptop frame's 2-col-with-1px-separator returns.
+    &__pair {
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+
+        @include from(2xl) {
+            display: grid;
+            grid-template-columns: 1fr 1px 1fr;
+            gap: 30px;
+            align-items: stretch;
+        }
+    }
+    &__sep {
+        display: none;
+        @include from(2xl) {
+            display: block;
+            width: 1px;
+            background: #262626;
+            align-self: stretch;
+        }
+    }
+    &__hr {
+        display: none;
+        @include from(2xl) {
+            display: block;
+            height: 1px;
+            width: 100%;
+            background: #262626;
+        }
+    }
+}
+
+.value-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 0;
+
+    // Icon + title proportions follow the 4-tier polish pattern: smaller
+    // icon (60) and title (20) carry through laptop + compressed-desktop
+    // so "Our Commitment" / "Client-Centric" don't wrap to 2 lines at
+    // narrow card widths. The 1700+ polish restores Figma 1920 spec
+    // (74 / 24) where the card is wide enough to fit them comfortably.
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        @media (min-width: 1700px) { gap: 14px; }
+    }
+    &__icon {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        background: #141414;
+        border: 1px solid var(--color-primary);
+        border-radius: 52px;
+        color: #a685fa; // Purple/75 — Figma icon fill.
+        svg { width: 28px; height: 28px; display: block; }
+        img { width: 28px; height: 28px; display: block; }
+
+        @media (min-width: 1700px) {
+            width: 74px;
+            height: 74px;
+            svg { width: 34px; height: 34px; }
+            img { width: 34px; height: 34px; }
+        }
+    }
+    &__title {
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0;
+        font-size: 20px;
+        @media (min-width: 1700px) { font-size: 24px; }
+        font-weight: 600;
+        line-height: 1.5;
+        color: #fff;
+    }
+    &__body {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: #999;
+        @include from(lg) { font-size: 18px; }
+    }
+}
+
+// ── Our Achievements ─────────────────────────────────────────────────
+// Heading on top (full width), then a 3-up grid of bordered cards with
+// 40px gap, 50px padding, 8px outer ring (#191919) per card.
+.about-achievements {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    @include from(lg) { gap: 80px; }
+
+    &__grid {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: 1fr;
+        @include from(md) { gap: 40px; grid-template-columns: repeat(3, 1fr); }
+    }
+}
+
+.achievement-card {
+    background: #141414;
+    border: 1px solid #262626;
+    border-radius: 12px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 0;
+
+    @include from(lg) {
+        box-shadow: 0 0 0 8px #191919;
+        padding: 50px;
+        gap: 30px;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: #fff;
+        @include from(lg) { font-size: 30px; line-height: 1.5; }
+    }
+    &__body {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: #999;
+        @include from(lg) { font-size: 18px; }
+    }
+}
+
+// ── Navigating the Estatein Experience (Process) ─────────────────────
+// Mobile: 6 cards stacked, smaller padding/typography. Laptop+: 2x3
+// grid (md) then 3x2 (lg). Each card has a top "Step NN" tab with a
+// left purple border, then a bordered card with a 138.83deg purple
+// corner gradient that fades through the body.
+.about-process {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    @include from(lg) { gap: 80px; }
+
+    &__grid {
+        display: grid;
+        gap: 30px;
+        grid-template-columns: 1fr;
+        @include from(md) { gap: 50px 30px; grid-template-columns: repeat(2, 1fr); }
+        @include from(lg) { grid-template-columns: repeat(3, 1fr); }
+    }
+}
+
+.process-card {
+    display: flex;
+    flex-direction: column;
+
+    &__label {
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+		position: relative;
+        span { flex: 1 1 0; font-size: 16px; font-weight: 500; color: #fff; line-height: 1.5; @include from(lg) { font-size: 20px; } }
+		&::before {
+			content: '';
+			width: 1px;
+			height: 100%;
+			position: absolute;
+			top: 0;
+			left: 0;
+			background: linear-gradient(0deg, var(--color-primary) 0%, transparent 75%);
+		}
+
+        @include from(lg) { padding: 16px 20px; }
+    }
+
+    &__body {
+        border-radius: 0 12px 12px 12px;  // Top-left flat — joins the label tab cleanly.
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        position: relative;
+        // Tight purple corner bloom — pinned to the values manually
+        // dialed in to match the Figma canvas.
+        background-image: linear-gradient(
+			138.83deg,
+			var(--color-primary) -25%,
+			rgba(112, 59, 247, 0) 14%
+		);
+		&::before {
+			content: '';
+			width: 100%;
+			height: 1px;
+			position: absolute;
+			top: 0;
+			left: 0;
+			background: linear-gradient(90deg, var(--color-primary) 0%, transparent 25%);
+		}
+		&::after {
+			content: '';
+			width: 1px;
+			height: 100%;
+			position: absolute;
+			top: 0;
+			left: 0;
+			background: linear-gradient(180deg, var(--color-primary) 0%, transparent 58%);
+		}
+
+        @include from(lg) { padding: 50px; gap: 20px; }
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: #fff;
+        @include from(lg) { font-size: 26px; }
+    }
+    &__text {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: #999;
+        @include from(lg) { font-size: 18px; }
+    }
+}
+
+// ── Meet the Estatein Team ───────────────────────────────────────────
+// 4-up grid of bordered cards. Each card has a square photo (253px tall
+// at 1596px container width, so aspect from the column width), a
+// circular Twitter button that straddles the photo's bottom edge, a
+// centred name/role, and a "Say Hello" pill CTA with a paper-plane on
+// the right.
+.about-team {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    @include from(lg) { gap: 80px; }
+
+    &__grid {
+        display: grid;
+        gap: 30px;
+        grid-template-columns: 1fr;
+        @include from(md) { grid-template-columns: repeat(2, 1fr); }
+        @include from(lg) { grid-template-columns: repeat(4, 1fr); }
+    }
+}
+
+.team-card {
+    background: transparent;
+    border: 1px solid #262626;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
+    margin: 0;
+
+    @include from(lg) { padding: 30px; }
+
+    &__photo-wrap {
+        position: relative;
+    }
+    // Mobile photo follows Figma mobile spec: ~318 tall in a 358 outer
+    // card with 20px padding (so the photo container is 318 wide and the
+    // height tracks ~1:1). Laptop+ falls back to the fixed 253 from the
+    // Figma laptop 4-up grid where columns are narrower.
+    &__photo {
+        height: 318px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #1a1a1a;
+        img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        @include from(lg) { height: 253px; }
+    }
+    &__photo--placeholder { background: linear-gradient(135deg, #1a1a1a, #262626); }
+
+    // Twitter pill — straddles the bottom edge of the photo.
+    &__twitter {
+        position: absolute;
+        left: 50%;
+        bottom: -20px;
+        transform: translateX(-50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 20px;
+        background: var(--color-primary);
+        border-radius: 43px;
+        color: #fff;
+        text-decoration: none;
+        transition: background-color 0.15s ease;
+        &:hover { background: var(--color-primary-hover); }
+        svg { width: 20px; height: 20px; display: block; }
+
+        @include from(lg) {
+            bottom: -27px;
+            padding: 14px 26px;
+            svg { width: 24px; height: 24px; }
+        }
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        @include from(lg) { gap: 24px; }
+    }
+    &__text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        text-align: center;
+        @include from(lg) { gap: 6px; }
+    }
+    &__name {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.3;
+        color: #fff;
+        @include from(lg) { font-size: 24px; line-height: 28px; }
+    }
+    &__role {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.4;
+        color: #999;
+        @include from(lg) { font-size: 18px; line-height: 24px; }
+    }
+
+    &__hello {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 10px 10px 20px;
+        background: #1a1a1a;
+        border: 1px solid #262626;
+        border-radius: 100px;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.5;
+        text-decoration: none;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+        &:hover { border-color: var(--color-primary); background: #202020; }
+
+        @include from(lg) {
+            gap: 20px;
+            padding: 14px 14px 14px 24px;
+            font-size: 18px;
+            line-height: 28px;
+        }
+    }
+    &__hello-label { flex: 1 1 0; min-width: 0; }
+    &__hello-icon {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        background: var(--color-primary);
+        border-radius: 100px;
+        color: #fff;
+        svg { width: 16px; height: 16px; display: block; }
+
+        @include from(lg) {
+            width: 44px;
+            height: 44px;
+            svg { width: 20px; height: 20px; }
+        }
+    }
+}
+
+// ── Our Valued Clients ───────────────────────────────────────────────
+// Two cards in a row (50px gap), each with a 50px padding, 8px outer
+// ring, three stacked blocks (head / meta / quote panel). Pagination row
+// below the cards (border-top, "01 of 10" counter + arrow buttons).
+.about-clients {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    @include from(lg) { gap: 80px; }
+
+    // Carousel viewport — clips overflow so the flex track can hold all
+    // clients while only 2 (md+) or 1 (sm) render in the visible
+    // window. JS owns the translateX.
+    &__viewport { overflow: hidden; }
+
+    &__track {
+        display: flex;
+        gap: 30px;
+        transition: transform 0.4s ease;
+        will-change: transform;
+
+        > * { flex: 0 0 100%; min-width: 0; }
+
+        @include from(md) {
+            gap: 50px;
+            > * { flex-basis: calc((100% - 50px) / 2); }
+        }
+    }
+
+    &__pagination {
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid #262626;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        @include from(lg) { margin-top: 50px; }
+    }
+    &__counter {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: #999;
+        @include from(lg) { font-size: 20px; }
+    }
+    &__counter-current { color: #fff; margin-right: 0.25em; font-weight: 500; }
+
+    &__nav { display: flex; gap: 10px; }
+    &__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        width: 44px;
+        height: 44px;
+        background: transparent;
+        border: 1px solid #262626;
+        border-radius: 69px;
+        color: #fff;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+        svg { width: 24px; height: 24px; display: block; }
+        &:hover:not([disabled]) { border-color: var(--color-primary); }
+        &[disabled] { opacity: 0.5; cursor: default; }
+        &--active { background: #1a1a1a; }
+
+        @include from(lg) {
+            padding: 14px;
+            width: 58px;
+            height: 58px;
+            svg { width: 30px; height: 30px; }
+        }
+    }
+}
+
+.client-card {
+    background: #141414;
+    border: 1px solid #262626;
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin: 0;
+    overflow: hidden;
+
+    @include from(lg) {
+        box-shadow: 0 0 0 8px #191919;
+        padding: 50px;
+        gap: 40px;
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        @include from(lg) { gap: 30px; flex-wrap: nowrap; }
+    }
+    &__heading {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        @include from(lg) { gap: 6px; }
+    }
+    &__since {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: #999;
+        @include from(lg) { font-size: 18px; }
+    }
+    &__name {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: #fff;
+        @include from(lg) { font-size: 30px; line-height: 1.5; }
+    }
+    &__visit {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        padding: 12px 18px;
+        background: #1a1a1a;
+        border: 1px solid #262626;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+        &:hover { border-color: var(--color-border-hover); background: #202020; }
+
+        @include from(lg) {
+            padding: 18px 24px;
+            font-size: 18px;
+        }
+    }
+
+    &__meta {
+        display: grid;
+        grid-template-columns: 1fr 1px 1fr;
+        gap: 20px;
+        align-items: stretch;
+        @include from(lg) { gap: 30px; }
+    }
+    &__field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        @include from(lg) { gap: 8px; }
+    }
+    &__field-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: #999;
+        @include from(lg) { font-size: 18px; }
+    }
+    &__field-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        color: #999;
+        svg { width: 18px; height: 18px; display: block; }
+
+        @include from(lg) {
+            width: 24px;
+            height: 24px;
+            svg { width: 24px; height: 24px; }
+        }
+    }
+    &__field-value {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: #fff;
+        @include from(lg) { font-size: 20px; }
+    }
+    &__divider { width: 1px; background: #262626; align-self: stretch; }
+
+    &__quote {
+        border: 1px solid #262626;
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        @include from(lg) { padding: 30px; gap: 14px; }
+    }
+    &__quote-label {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: #999;
+        @include from(lg) { font-size: 18px; }
+    }
+    &__quote-body {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: #fff;
+        font-style: normal;
+        @include from(lg) { font-size: 18px; }
+    }
+}

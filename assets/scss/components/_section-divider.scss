@@ -1,0 +1,28 @@
+// Dashed-line section divider with centered diamond decoration (Figma).
+// Built from a repeating linear-gradient + ::before pseudo for the diamond
+// so the markup stays as a bare <hr>.
+
+.section-divider {
+  position: relative;
+  height: 1px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--color-border) 0 6px,
+      transparent 6px 14px
+    );
+  margin: var(--space-16) 0;
+  border: 0;
+  overflow: visible; // UA stylesheet sets `hr { overflow: hidden }` which clips the ::before diamond.
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    background: var(--color-border);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+}

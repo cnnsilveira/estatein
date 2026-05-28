@@ -1,0 +1,90 @@
+// Carousel — snap-scroll track with arrow buttons + pagination dots.
+// JS (carousel.js) drives scroll + disables arrows at edges + syncs dots.
+//
+// Markup contract (preserved from Stage 12):
+//   [data-js="carousel"]
+//     [data-js-prev]   — previous button
+//     [data-js-next]   — next button
+//     [data-js-track]  — the scrolling row
+//     [data-js-dots]   — optional pagination host (Stage 21.5+)
+
+@use '../tokens/breakpoints' as *;
+
+.carousel {
+  position: relative;
+
+  // Arrows sit above the track, beside the heading. Implementers placing
+  // a carousel at the very top of a section need to either leave room
+  // above (typically a section-heading does this for free) or override
+  // `top` to keep the buttons inside the parent.
+  &__arrows {
+    display: flex;
+    gap: var(--space-2);
+    position: absolute;
+    top: -56px;
+    right: 0;
+    @include from(lg) { top: -64px; }
+  }
+
+  &__btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--color-bg-elev-1);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    &:hover:not([disabled]) {
+      background: var(--color-bg-elev-2);
+      border-color: var(--color-border-hover);
+    }
+    &[disabled] { opacity: 0.4; cursor: default; }
+
+    svg { width: 16px; height: 16px; }
+  }
+
+  &__track {
+    display: flex;
+    gap: var(--space-6);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;            // Firefox
+    &::-webkit-scrollbar { display: none; }
+
+    // Honor user motion preference — smooth-scroll only when reduce isn't requested.
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+
+    > * { scroll-snap-align: start; flex: 0 0 auto; }
+  }
+
+  &__dots {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+  }
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-border);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease, width 0.15s ease;
+
+    &[aria-current="true"] {
+      background: var(--color-primary);
+      width: 24px;
+      border-radius: 4px;
+    }
+  }
+}

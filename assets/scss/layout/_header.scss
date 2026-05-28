@@ -1,0 +1,309 @@
+// Site header — promo banner + navigation bar.
+// Markup contract: `templates/parts/header-nav.php`.
+//
+// Three breakpoint sizes match the Figma frames:
+//   mobile (390):  banner px-16 pt-40 pb-20 text-12, navbar px-16 py-20 with hamburger only
+//   laptop (1440): banner px-80 py-14 text-14, navbar px-80 py-14 logo+nav+CTA (text-14)
+//   desktop (1920): banner px-160 py-18 text-18, navbar px-162 py-20 (text-18)
+//
+// Mobile drawer is driven by `nav.js` toggling `body.nav-is-open`.
+
+@use '../tokens/breakpoints' as *;
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--color-bg-elev-1); // #1A1A1A
+  border-bottom: 1px solid var(--color-border); // #262626
+
+  // Hide entirely when the banner dismiss handler sets this on the host
+  // header element.
+  &[data-banner-dismissed="true"] .site-header__banner { display: none; }
+
+  // ─── Banner (top strip) ────────────────────────────────────────────
+  &__banner {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-bg-elev-1);
+    border-bottom: 1px solid var(--color-border);
+    padding: 12px 16px;                // mobile (close button anchored bottom-right via &__banner-close)
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;       // mobile: text + Learn More flow from left
+    gap: 6px;
+    flex-wrap: wrap;
+
+    @include from(lg) {                // laptop
+      padding: 14px 80px;
+      justify-content: center;
+      flex-wrap: nowrap;
+    }
+    @include from(xl) {                // desktop
+      padding: 18px 160px;
+      gap: 10px;
+    }
+  }
+
+  // Decorative wave-line pattern that bleeds outside the banner padding.
+  // 1920×1280 source is centered and clipped by the parent overflow:hidden.
+  &__banner-bg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 1920px;
+    height: 1280px;
+    max-width: none;
+    pointer-events: none;
+    user-select: none;
+    mix-blend-mode: color-dodge;
+    opacity: 0.6;
+  }
+
+  &__banner-text {
+    position: relative;
+    margin: 0;
+    color: var(--color-text);
+    font-size: 12px;                  // mobile
+    font-weight: 500;
+    line-height: var(--lh-normal);    // 1.5
+    text-align: center;
+
+    @include from(lg) { font-size: 14px; white-space: nowrap; }
+    @include from(xl) { font-size: var(--fs-md); }
+  }
+
+  &__banner-sparkle {
+    margin-right: 4px;
+    // Urbanist doesn't carry U+2728 sparkle dingbat — pin an emoji-capable
+    // fallback stack so the glyph renders consistently across OSes.
+    font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', 'Segoe UI Symbol', sans-serif;
+  }
+
+  &__banner-link {
+    position: relative;
+    color: var(--color-text);
+    font-size: 12px;                  // mobile
+    font-weight: 500;
+    line-height: var(--lh-normal);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover { color: var(--color-primary-hover); }
+
+    @include from(lg) { font-size: 14px; white-space: nowrap; }
+    @include from(xl) { font-size: var(--fs-md); }
+  }
+
+  &__banner-close {
+    position: absolute;
+    bottom: 5px;                      // mobile: anchored bottom-right per Figma
+    right: 16px;
+    width: 26px;
+    height: 26px;
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.1);
+    border: 0;
+    border-radius: 75px;
+    color: var(--color-text);
+    cursor: pointer;
+
+    svg { width: 18px; height: 18px; display: block; }
+
+    &:hover { background: rgba(255, 255, 255, 0.2); }
+
+    @include from(lg) {              // laptop: returns to vertically-centered
+      top: 50%;
+      bottom: auto;
+      right: 32px;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      svg { width: 18px; height: 18px; }
+    }
+    @include from(xl) {              // desktop
+      width: 32px;
+      height: 32px;
+      svg { width: 24px; height: 24px; }
+    }
+  }
+
+  // ─── Nav bar ────────────────────────────────────────────────────────
+  &__bar {
+    background: var(--color-bg-elev-1);
+    padding: 20px 16px;               // mobile
+
+    @include from(lg) { padding: 14px 80px; }      // laptop
+    @include from(xl) { padding: 20px 162px; }     // desktop
+  }
+
+  &__inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  // Logo — Customizer-uploaded image, or the site name wordmark fallback.
+  &__logo {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-text);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1;
+    text-decoration: none;
+    letter-spacing: -0.02em;
+
+    @include from(lg) { font-size: 24px; }
+    @include from(xl) { font-size: 26px; }
+  }
+
+  &__logo-img {
+    max-height: 28px;                 // mobile
+    width: auto;
+    display: block;
+
+    @include from(lg) { max-height: 34px; }   // laptop
+    @include from(xl) { max-height: 48px; }   // desktop
+  }
+
+  // Primary nav — absolute-centered between logo and CTA at 2xl+.
+  &__nav {
+    @include from(lg) {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: block;
+    }
+    @media (max-width: #{$bp-lg - 1px}) {
+      display: none;
+    }
+
+    .primary-menu {
+      display: flex;
+      align-items: center;
+      gap: 24px;                      // laptop
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @include from(xl) { gap: 30px; }
+    }
+
+    .primary-menu__link {
+      display: inline-flex;
+      align-items: center;
+      color: var(--color-text);
+      font-size: 14px;                // laptop
+      font-weight: 500;
+      line-height: var(--lh-normal);  // 1.5
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+
+      &:hover { color: var(--color-primary-hover); }
+
+      @include from(xl) { font-size: var(--fs-md); }
+    }
+
+    // Current page chip — sized to match the contact CTA at each tier so
+    // the visual rhythm in the bar stays balanced.
+    .primary-menu__item--current .primary-menu__link {
+      padding: 12px 20px;             // laptop (matches Figma 139:6325)
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+
+      &:hover {
+        color: var(--color-text);
+        border-color: var(--color-border-hover);
+      }
+
+      @include from(xl) {            // desktop
+        padding: 14px 24px;
+        border-radius: 10px;
+      }
+    }
+  }
+
+  // Contact CTA — laptop+desktop only (mobile shows hamburger instead).
+  &__cta {
+    flex: 0 0 auto;
+    display: none;                    // hidden mobile
+    align-items: center;
+    padding: 14px 20px;               // laptop
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: var(--lh-normal);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 0.15s, background-color 0.15s;
+
+    &:hover {
+      border-color: var(--color-border-hover);
+      background: var(--color-bg-elev-1);
+    }
+
+    @include from(lg) {
+      display: inline-flex;
+    }
+    @include from(xl) {              // desktop
+      padding: 16px 24px;
+      border-radius: 10px;
+      font-size: var(--fs-md);
+    }
+  }
+
+  // Mobile menu toggle — icon-only, no chrome (per Figma mobile spec).
+  // Renders an inline SVG (assets/img/icons/menu.svg) sized to match the
+  // Figma navbar icon (28×28).
+  &__mobile-toggle {
+    margin-left: auto;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--color-text);
+    cursor: pointer;
+
+    svg { width: 100%; height: 100%; display: block; }
+
+    @include from(lg) { display: none; }
+  }
+}
+
+// Mobile drawer (body.nav-is-open) — full-viewport sheet under the sticky
+// header. Disabled at >= 2xl where the nav is always inline.
+@media (max-width: #{$bp-lg - 1px}) {
+  body.nav-is-open .site-header__nav {
+    display: block;
+    position: fixed;
+    inset: 64px 0 0 0;
+    padding: var(--space-6);
+    background: var(--color-bg-elev-1);
+    overflow-y: auto;
+    z-index: 49;
+
+    .primary-menu {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-4);
+    }
+  }
+}

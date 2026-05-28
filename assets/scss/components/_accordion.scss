@@ -1,0 +1,71 @@
+// FAQ-style disclosure rows. Built on <details>/<summary> so the open
+// state is browser-managed — the SCSS just paints. `__item[open]` is the
+// native attribute selector for an open <details>.
+
+.accordion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  &__item {
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  &__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: var(--space-5);
+    color: var(--color-text);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover { background-color: var(--color-bg-elev-2); }
+
+    &::after {
+      content: '+';
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--fs-xl);
+      color: var(--color-text-dim);
+      background: var(--color-bg-elev-2);
+      border-radius: 50%;
+      transition: transform 0.2s ease, background-color 0.15s ease;
+    }
+  }
+  &__item[open] .accordion__trigger {
+    background-color: var(--color-bg-elev-2);
+    &::after { transform: rotate(45deg); background-color: var(--color-primary); color: var(--color-text); }
+  }
+
+  &__panel {
+    padding: 0 var(--space-5) var(--space-5);
+    color: var(--color-text-dim);
+    line-height: var(--lh-relaxed);
+  }
+}
+
+.faq-list__chrome {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  margin-top: var(--space-6);
+
+  // Decorative span chrome — mirrors the disabled look without focusable buttons
+  // (avoids axe-core `aria-hidden-focus` when wrapped in aria-hidden).
+  > .carousel__btn--decorative {
+    opacity: 0.4;
+    cursor: default;
+    pointer-events: none;
+  }
+}

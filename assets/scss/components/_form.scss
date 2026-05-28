@@ -1,0 +1,197 @@
+// Form components — field rows, CF7 plugin output overrides, honeypot
+// hiding, custom controls (contact-method pill toggle, footer email
+// capture).
+
+@use '../tokens/breakpoints' as *;
+
+// Single labelled field — label stacked above the input.
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  &__label {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  // Catch-all input styling. `:not(.btn)` on text inputs guards against
+  // a CF7 submit button rendered as input[type="text"] picking up field
+  // styling — defense-in-depth.
+  &__input,
+  input[type="text"]:not(.btn),
+  input[type="email"],
+  input[type="url"],
+  input[type="tel"],
+  input[type="number"],
+  textarea,
+  select {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg-elev-2);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font: inherit;
+    transition: border-color 0.15s;
+
+    &::placeholder { color: var(--color-text-faint); }
+    &:focus { border-color: var(--color-primary); outline: none; }
+    &[aria-invalid="true"] { border-color: var(--color-danger); }
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+}
+
+// Row layouts — `--cols-N` modifiers turn on grid at the right breakpoint.
+.field-row {
+  display: grid;
+  gap: var(--space-4);
+
+  &--cols-2 {
+    @include from(md) { grid-template-columns: repeat(2, 1fr); }
+  }
+  &--cols-3 {
+    @include from(md) { grid-template-columns: repeat(3, 1fr); }
+  }
+  &--cols-4 {
+    @include from(md) { grid-template-columns: repeat(2, 1fr); }
+    @include from(lg) { grid-template-columns: repeat(4, 1fr); }
+  }
+}
+
+// CF7-emitted markup — keep its semantics, restyle to match the theme.
+.wpcf7-not-valid-tip {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--fs-sm);
+  margin-top: var(--space-1);
+}
+.wpcf7-response-output {
+  margin-top: var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+.wpcf7-mail-sent-ok    { border-color: var(--color-success); color: var(--color-success); }
+.wpcf7-validation-errors,
+.wpcf7-mail-sent-ng    { border-color: var(--color-danger);  color: var(--color-danger); }
+
+// Honeypot — hide visually but keep submittable. The contact-form-7-honeypot
+// plugin uses input[name="website"] inside a CF7 wrap; both layers are
+// hidden defensively.
+.wpcf7-form-control-wrap[data-name="website"],
+input[name="website"][type="text"]:not(.field__input) {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+
+// Contact-method pill toggle (Stage 9.5 `[estatein_contact_method]`).
+// Active state is JS-driven (Stage 11+ form-enhance module); the
+// is-active class is applied to one __option at a time.
+.estatein-contact-method {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-bg-elev-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+
+  &__option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    font-size: var(--fs-sm);
+    color: var(--color-text-dim);
+
+    &.is-active {
+      background: var(--color-primary);
+      color: var(--color-text-on-primary);
+    }
+  }
+}
+
+// Footer email capture — transparent flex row inside `.site-footer__email`,
+// which owns the bg/border/padding chrome. Submit "→" is rendered as the
+// send-icon glyph via CSS mask so it stays themeable.
+.email-capture {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 10px;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  max-width: none;
+
+  // CF7 wraps form-tag output in `<p>...<br>...<br>...</p>` by default.
+  // Flatten that wrapper so the input + submit lay out as the flex row
+  // we want, and suppress the line-breaks that CF7 inserts between tags.
+  p {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  br { display: none; }
+  .wpcf7-spinner { display: none; }
+
+  // CF7 wraps each tag in <span class="wpcf7-form-control-wrap">.
+  .wpcf7-form-control-wrap {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+  }
+
+  input[type="email"] {
+    flex: 1 1 0;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: var(--fs-md);    // 18px
+    font-weight: 500;
+    line-height: 1.333;         // 24/18
+    letter-spacing: -0.006em;
+    padding: 0;
+
+    &::placeholder {
+      color: var(--color-text-dim);   // #999
+      opacity: 1;
+    }
+    &:focus { outline: none; }
+  }
+
+  .btn--icon-only,
+  input[type="submit"] {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: transparent;
+    font-size: 0;
+    cursor: pointer;
+    -webkit-mask: url('../img/icons/team-send.svg') center / 24px no-repeat;
+            mask: url('../img/icons/team-send.svg') center / 24px no-repeat;
+    background-color: var(--color-text);
+    transition: background-color 0.15s;
+
+    &:hover { background-color: var(--color-primary-hover); }
+  }
+}

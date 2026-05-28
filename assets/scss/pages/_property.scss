@@ -1,0 +1,1311 @@
+// Property Detail page — Figma reference: file UIwuMysrVwbhO6Qz2XKbLT,
+// desktop frame 102:8754. Sections top-down:
+//   1. Head + Gallery (.property-head + .property-gallery)
+//   2. Description + Key Features (.property-about)
+//   3. Inquire About <property> (.property-inquire)
+//   4. Comprehensive Pricing Details (.property-pricing + .pricing-card)
+//   5. FAQ (.property-detail__faq) — reuses .home-carousel + .faq-card
+
+@use '../tokens/breakpoints' as *;
+
+.property-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 60px;        // mobile
+  padding: 50px 0 0;
+
+  @include from(lg) {
+    gap: 100px;
+    padding-top: 80px;
+  }
+
+  @include from(xl) {
+    gap: 150px;
+    padding-top: 120px;
+  }
+
+  & > .l-section {
+    padding-block: 0;
+  }
+}
+
+// Top padding above the head so the page doesn't start flush against
+// the header. Values from Figma: mobile 40px, laptop 60px, desktop 120px.
+.property-detail__head-section {
+  padding-top: 40px;  // mobile
+
+  @include from(lg) { padding-top: 60px; }
+  @include from(xl) { padding-top: 120px; }
+}
+
+// ── Head row + Gallery ───────────────────────────────────────────────
+.property-head {
+  // Mobile: column stack — title-row on top, chip+price row below
+  display: flex;
+  flex-direction: column;
+  gap: 30px;        // mobile: gap between title-row and chip+price row
+  margin-bottom: 30px;
+
+  @include from(lg) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 50px;
+    flex-wrap: wrap;
+    margin-bottom: 50px;
+  }
+
+  @include from(xl) {
+    gap: 50px;
+    margin-bottom: 50px;
+  }
+
+  &__title-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+
+    @include from(lg) {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 20px;  // mobile
+    line-height: var(--lh-normal);
+    font-weight: 600;
+    color: var(--color-text);
+
+    @include from(lg) { font-size: 24px; }
+    @include from(xl) { font-size: 30px; }
+  }
+
+  // Mobile: chip + price sit in a single row (flex-direction: row),
+  // chip left / price right — achieved by the title-row + chip+price row
+  // being two children of the column-stacked .property-head. At mobile
+  // the chip and price are laid out as siblings inside a row wrapper;
+  // at laptop+ they split into the title-row flex group and the price column.
+  //
+  // Since the markup has chip inside .property-head__title-row and price
+  // as a sibling .property-head__price, at mobile we override the title-row
+  // to be a full-width row: chip is inside it, price is outside. A second
+  // row shows just the price block. At mobile the price block uses row layout
+  // (label + value inline).
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;          // mobile
+    padding: 8px;      // mobile
+    border: 1px solid var(--color-border);
+    border-radius: 6px; // mobile
+    color: var(--color-text);
+    font-size: 14px;    // mobile
+    font-weight: 500;
+    line-height: var(--lh-normal);
+
+    @include from(lg) {
+      gap: 4px;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    @include from(xl) {
+      gap: 6px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: var(--fs-md); // 18px
+    }
+
+    &-icon {
+      width: 20px;      // mobile
+      height: 20px;
+      display: inline-flex;
+      color: var(--color-text);
+
+      @include from(lg) { width: 20px; height: 20px; }
+      @include from(xl) { width: 24px; height: 24px; }
+    }
+    &-icon svg { width: 100%; height: 100%; }
+  }
+
+  &__price {
+    display: flex;
+    flex-direction: row; // mobile: label + value inline on one row
+    align-items: baseline;
+    gap: 4px;
+    text-align: left;
+
+    @include from(lg) {
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    @include from(xl) {
+      flex-direction: column;
+      gap: 2px;
+    }
+  }
+
+  &__price-label {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: 14px;    // mobile
+    font-weight: 500;
+    line-height: var(--lh-normal);
+
+    @include from(lg) { font-size: 14px; }
+    @include from(xl) { font-size: var(--fs-md); } // 18px
+  }
+
+  &__price-value {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 18px;    // mobile
+    font-weight: 600;
+    line-height: var(--lh-normal);
+
+    @include from(lg) { font-size: 20px; }
+    @include from(xl) { font-size: var(--fs-xl); } // 24px
+  }
+}
+
+.property-gallery {
+  background: var(--color-bg-elev-1);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 20px;        // mobile
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;            // mobile
+
+  @include from(lg) {
+    padding: 40px;
+    gap: 20px;
+  }
+
+  @include from(xl) {
+    padding: 50px;
+    gap: 30px;
+  }
+
+  &__thumbs {
+    display: flex;
+    gap: 10px;            // mobile
+    width: 100%;
+    padding: 10px;        // mobile
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+
+    @include from(lg) {
+      gap: 10px;
+      padding: 10px;
+    }
+
+    @include from(xl) {
+      gap: 20px;
+      padding: 20px;
+    }
+  }
+
+  &__thumb {
+    flex: 1 0 0;          // mobile: 4 thumbs visible, no min-width forces overflow
+    height: 41px;         // mobile
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    scroll-snap-align: start;
+    transition: opacity 0.15s ease;
+
+    @include from(lg) {
+      min-width: 144px;
+      height: 74px;
+    }
+
+    @include from(xl) {
+      min-width: 144px;
+      height: 94px;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    // Dim thumbs that aren't part of the current visible pair. Figma uses
+    // mix-blend-multiply rgba(10,10,10,0.5) — same here.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      background: rgba(10, 10, 10, 0.5);
+      mix-blend-mode: multiply;
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+    &.is-active::after { opacity: 0; }
+    &:hover::after     { opacity: 0.3; }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  // ── 2-up carousel: viewport clips, track translates by 1 slot/step ──
+  &__viewport {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  &__track {
+    display: flex;
+    gap: 0;               // mobile: 1-up, no gap needed
+    transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+
+    @include from(lg) { gap: 30px; }
+    @include from(xl) { gap: 30px; }
+  }
+
+  &__slot {
+    flex: 0 0 100%;       // mobile: 1-up
+    height: 249px;        // mobile
+    border-radius: 10px;
+    overflow: hidden;
+
+    @include from(lg) {
+      flex: 0 0 calc(50% - 15px); // 2-up with 30px gap
+      height: 507px;
+    }
+
+    @include from(xl) {
+      flex: 0 0 calc(50% - 15px);
+      height: 583px;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    width: 100%;          // mobile: full-width, space-between
+    justify-content: space-between;
+    padding: 8px;         // mobile
+    background: var(--color-bg);
+    border-radius: 100px;
+
+    @include from(lg) {
+      width: auto;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 8px;
+    }
+
+    @include from(xl) {
+      padding: 10px;
+      gap: 10px;
+    }
+  }
+
+  &__nav {
+    width: 44px;          // mobile
+    height: 44px;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 69px;
+    color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+
+    svg { width: 24px; height: 24px; } // mobile
+
+    &:hover:not([disabled]) { background: var(--color-bg-elev-2); }
+    &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+    &[disabled] { opacity: 0.4; cursor: not-allowed; }
+
+    &--filled { background: var(--color-bg-elev-1); }
+
+    @include from(lg) {
+      width: 44px;
+      height: 44px;
+      padding: 10px;
+      svg { width: 24px; height: 24px; }
+    }
+
+    @include from(xl) {
+      width: 58px;
+      height: 58px;
+      padding: 14px;
+      svg { width: 30px; height: 30px; }
+    }
+  }
+
+  &__dots {
+    display: flex;
+    gap: 3px;             // mobile
+    width: 82px;          // mobile
+
+    @include from(lg) {
+      gap: 3px;
+      width: 82px;
+    }
+
+    @include from(xl) {
+      gap: 4px;
+      width: 140px;
+    }
+  }
+
+  &__dot {
+    flex: 1 0 0;
+    min-width: 0;
+    height: 3px;          // mobile
+    background: #4d4d4d;
+    border-radius: 60px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    @include from(lg) { height: 3px; }
+    @include from(xl) { height: 5px; }
+
+    &.is-active { background: var(--color-primary); }
+    &:hover     { background: #6b6b6b; }
+    &.is-active:hover { background: var(--color-primary); }
+  }
+}
+
+// ── Description + Key Features ───────────────────────────────────────
+.property-about {
+  display: flex;
+  flex-direction: column; // mobile: stacked
+  gap: 20px;              // mobile
+  align-items: stretch;
+
+  @include from(lg) {
+    flex-direction: row;
+    gap: 20px;
+  }
+
+  @include from(xl) {
+    flex-direction: row;
+    gap: 30px;
+  }
+
+  &__card {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 20px;        // mobile
+    border: 1px solid var(--color-border);
+    border-radius: 10px;  // mobile (Description card)
+    display: flex;
+    flex-direction: column;
+    gap: 20px;            // mobile
+
+    &--features {
+      border-radius: 12px; // Features card has 12px even at mobile
+    }
+
+    @include from(lg) {
+      padding: 40px;
+      gap: 40px;
+      border-radius: 10px;
+
+      &--features { border-radius: 12px; }
+    }
+
+    @include from(xl) {
+      padding: 50px;
+      gap: 50px;
+      border-radius: 12px;
+
+      &--features { border-radius: 12px; }
+    }
+  }
+
+  &__heading {
+    margin: 0;
+    font-size: 18px;      // mobile
+    line-height: var(--lh-normal);
+    font-weight: 600;
+    color: var(--color-text);
+
+    @include from(lg) { font-size: 20px; }
+    @include from(xl) { font-size: var(--fs-xl); } // 24px
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;             // mobile
+
+    @include from(lg) { gap: 10px; }
+    @include from(xl) { gap: 14px; }
+  }
+
+  &__body {
+    color: var(--color-text-dim);
+    font-size: 14px;      // mobile
+    line-height: var(--lh-normal);
+    font-weight: 500;
+
+    @include from(lg) { font-size: 16px; }
+    @include from(xl) { font-size: var(--fs-md); } // 18px
+
+    p { margin: 0 0 var(--space-3); }
+    p:last-child { margin-bottom: 0; }
+  }
+
+  // Mobile stats: 2+1 layout — Bedrooms+Bathrooms on one row (with left
+  // divider between them), then Area full-width below with a border-top.
+  // At lg+ the three stats sit side-by-side in a row.
+  &__stats {
+    list-style: none;
+    margin: 0;
+    padding: 20px 0 0;    // mobile
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+
+    @include from(lg) {
+      flex-wrap: nowrap;
+      gap: 20px;
+      padding-top: 16px;
+    }
+
+    @include from(xl) {
+      padding-top: 20px;
+      gap: 20px;
+    }
+  }
+
+  &__stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;             // mobile
+    position: relative;
+
+    // Mobile: first two stats (Bedrooms, Bathrooms) share one row (50% each)
+    // Third stat (Area) goes full-width with a border-top above.
+    flex: 1 1 calc(50% - 10px);
+    min-width: 0;
+
+    // Second stat gets a left divider (the + & rule)
+    & + & {
+      padding-left: 20px;
+      border-left: 1px solid var(--color-border);
+    }
+
+    // Third stat: full-width, border-top, no border-left
+    &:nth-child(3) {
+      flex: 1 1 100%;
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid var(--color-border);
+      padding-top: 20px;
+      margin-top: 20px;
+    }
+
+    @include from(lg) {
+      flex: 1 1 0;
+      gap: 8px;
+
+      &:nth-child(3) {
+        flex: 1 1 0;
+        padding-left: 20px;
+        border-left: 1px solid var(--color-border);
+        border-top: 0;
+        padding-top: 0;
+        margin-top: 0;
+      }
+    }
+
+    @include from(xl) {
+      gap: 10px;
+
+      & + & {
+        padding-left: 20px;
+        border-left: 1px solid var(--color-border);
+      }
+    }
+  }
+
+  &__stat-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;             // mobile
+    color: var(--color-text-dim);
+    font-size: 14px;      // mobile
+    font-weight: 500;
+    line-height: var(--lh-normal);
+
+    @include from(lg) {
+      gap: 4px;
+      font-size: 14px;
+    }
+
+    @include from(xl) {
+      gap: 6px;
+      font-size: var(--fs-md); // 18px
+    }
+  }
+
+  &__stat-icon {
+    width: 20px;          // mobile
+    height: 20px;
+    display: inline-flex;
+    color: var(--color-text-dim);
+
+    @include from(lg) { width: 20px; height: 20px; }
+    @include from(xl) { width: 24px; height: 24px; }
+  }
+  &__stat-icon svg { width: 100%; height: 100%; }
+
+  &__stat-value {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 18px;      // mobile
+    font-weight: 600;
+    line-height: var(--lh-normal);
+
+    @include from(lg) { font-size: 20px; }
+    @include from(xl) { font-size: var(--fs-xl); } // 24px
+  }
+}
+
+// Key Features list — bordered rows with a purple-tinted gradient bleed
+// from the left edge to match the Figma's "Container" gradient image.
+.property-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;            // mobile
+
+  @include from(lg) { gap: 20px; }
+  @include from(xl) { gap: 30px; }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;  // mobile
+    border-left: 1px solid var(--color-primary);
+    background: linear-gradient(
+      90deg,
+      #1a1a1a 0%,
+      rgba(26, 26, 26, 0) 100%
+    );
+    border-radius: 0 4px 4px 0;
+
+    @include from(lg) { padding: 14px 16px; }
+    @include from(xl) { padding: 18px 24px; }
+  }
+
+  &__icon {
+    width: 18px;          // mobile
+    height: 18px;
+    display: inline-flex;
+    color: var(--color-text);
+    flex-shrink: 0;
+
+    @include from(lg) { width: 20px; height: 20px; }
+    @include from(xl) { width: 24px; height: 24px; }
+  }
+  &__icon svg { width: 100%; height: 100%; fill: #fff; }
+
+  &__label {
+    flex: 1 1 0;
+    min-width: 0;
+    color: var(--color-text-dim);
+    font-size: 14px;      // mobile
+    font-weight: 500;
+    line-height: var(--lh-normal);
+
+    @include from(lg) { font-size: 16px; }
+    @include from(xl) { font-size: var(--fs-md); } // 18px
+  }
+}
+
+// ── Inquire About <property> form section ────────────────────────────
+.property-inquire {
+  display: flex;
+  flex-direction: column; // mobile
+  gap: 40px;              // mobile
+  align-items: stretch;
+
+  @include from(lg) {
+    flex-direction: row;
+    gap: 80px;
+  }
+
+  @include from(xl) {
+    flex-direction: row;
+    gap: 100px;
+  }
+
+  &__copy {
+    flex: 0 0 auto;
+    width: 100%;          // mobile: full-width
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;             // mobile
+    position: relative;
+
+    @include from(lg) {
+      width: 412px;
+      gap: 10px;
+    }
+
+    @include from(xl) {
+      width: 519px;
+      gap: 14px;
+    }
+
+    .section-heading__sparkle {
+      position: absolute;
+      top: -19px;         // mobile
+      left: -8px;
+
+      @include from(lg) {
+        top: -30px;
+        left: -10px;
+      }
+
+      @include from(xl) {
+        top: -40px;
+        left: -20px;
+      }
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 28px;      // mobile
+    line-height: var(--lh-normal);
+    font-weight: 600;
+    color: var(--color-text);
+
+    @include from(lg) { font-size: 38px; }
+    @include from(xl) { font-size: var(--fs-4xl); } // 48px
+  }
+
+  &__body {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: 14px;      // mobile
+    font-weight: 500;
+    line-height: var(--lh-normal);
+
+    @include from(lg) { font-size: 16px; }
+    @include from(xl) { font-size: var(--fs-md); } // 18px
+  }
+
+  &__form {
+    flex: 1 1 0;
+    min-width: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;  // mobile
+    padding: 20px;        // mobile
+
+    @include from(lg) {
+      padding: 40px;
+      border-radius: 10px;
+    }
+
+    @include from(xl) {
+      padding: 50px;
+      border-radius: 12px;
+    }
+  }
+
+  // Override the generic .field styling inside this section to match the
+  // Figma input chrome (#1a1a1a, 8px radius, 20px/24px padding, 20px label).
+  .wpcf7-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;            // mobile
+
+    @include from(lg) { gap: 20px; }
+    @include from(xl) { gap: 30px; }
+  }
+
+  .field {
+    gap: 10px;            // mobile
+
+    @include from(lg) { gap: 14px; }
+    @include from(xl) { gap: 16px; }
+
+    &__label {
+      font-size: 16px;    // mobile + laptop
+      font-weight: 600;
+      line-height: var(--lh-normal);
+      color: var(--color-text);
+
+      @include from(xl) { font-size: var(--fs-lg); } // 20px
+    }
+
+    &__input,
+    input[type="text"],
+    input[type="email"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 16px 20px; // mobile + laptop
+      background: var(--color-bg-elev-1);
+      border: 1px solid var(--color-border);
+      border-radius: 6px; // mobile + laptop
+      color: var(--color-text);
+      font-size: 14px;    // mobile + laptop
+      font-weight: 500;
+      line-height: 20px;
+
+      &::placeholder { color: var(--color-text-faint); opacity: 1; }
+      &:focus { outline: none; border-color: var(--color-primary); }
+
+      @include from(xl) {
+        padding: 24px 20px;
+        border-radius: 8px;
+        font-size: var(--fs-md); // 18px
+        line-height: 20px;
+      }
+    }
+
+    textarea {
+      min-height: 90px;   // mobile
+      resize: vertical;
+
+      @include from(lg) { min-height: 122px; }
+      @include from(xl) { min-height: 170px; }
+    }
+  }
+
+  // Static "Selected Property" display — pre-filled with the property name
+  // + location, with a pin icon on the right. Not user-editable; the data
+  // is carried by the [hidden property-id / property-title] fields above.
+  .field--selected-property {
+    .field__display {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px; // mobile + laptop
+      background: var(--color-bg-elev-1);
+      border-radius: 6px; // mobile + laptop
+
+      @include from(xl) {
+        padding: 24px 20px;
+        border-radius: 8px;
+      }
+    }
+    .field__display-text {
+      flex: 1 1 0;
+      min-width: 0;
+      color: #e4e4e7;
+      font-size: 14px;    // mobile
+      font-weight: 500;
+      line-height: 20px;
+
+      @include from(lg) { font-size: 14px; }
+      @include from(xl) { font-size: var(--fs-lg); } // 20px
+    }
+    .field__display-icon {
+      width: 18px;        // mobile
+      height: 18px;
+      display: inline-flex;
+      color: var(--color-text);
+      flex-shrink: 0;
+
+      @include from(lg) { width: 20px; height: 20px; }
+      @include from(xl) { width: 24px; height: 24px; }
+    }
+    .field__display-icon svg { width: 100%; height: 100%; }
+  }
+
+  // Acceptance + submit — stacked at mobile, row at laptop+.
+  .form-actions {
+    display: flex;
+    flex-direction: column; // mobile
+    align-items: stretch;
+    gap: 20px;              // mobile
+    margin-top: 10px;       // small breathing room below the last field
+
+    @include from(lg) {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 50px;
+    }
+
+    @include from(xl) {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 50px;
+    }
+  }
+
+  // CF7 wraps the acceptance tag in a span; restyle as a flex row checkbox.
+  .wpcf7-acceptance {
+    flex: 1 1 0;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+
+    .wpcf7-list-item {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--color-text-dim);
+      font-size: 14px;    // mobile
+      font-weight: 500;
+      line-height: var(--lh-normal);
+      cursor: pointer;
+
+      @include from(lg) { font-size: 16px; }
+      @include from(xl) { font-size: var(--fs-md); } // 18px
+    }
+    input[type="checkbox"] {
+      appearance: none;
+      width: 24px;        // mobile + laptop
+      height: 24px;
+      background: var(--color-bg-elev-1);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+
+      &:checked {
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+      }
+      &:checked::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / 16px no-repeat;
+      }
+      &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+      @include from(xl) {
+        width: 28px;
+        height: 28px;
+      }
+    }
+  }
+
+  .form-actions input[type="submit"],
+  .form-actions .btn {
+    flex: 0 0 auto;
+    width: 100%;          // mobile: full-width
+    padding: 14px 34px;   // mobile + laptop
+    background: var(--color-primary);
+    color: var(--color-text-on-primary);
+    border: 0;
+    border-radius: 6px;   // mobile + laptop
+    font-size: 14px;      // mobile + laptop
+    font-weight: 500;
+    line-height: 24px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover { background: var(--color-primary-hover); }
+
+    @include from(lg) {
+      width: auto;
+    }
+
+    @include from(xl) {
+      width: auto;
+      padding: 18px 46px;
+      border-radius: 8px;
+      font-size: var(--fs-md); // 18px
+      line-height: 24px;
+    }
+  }
+
+  // Flatten CF7's autop wrappers + <br>s so grid layouts inside .field-row
+  // and inside .form-actions catch the labels/buttons as direct children.
+  .wpcf7-form p { display: contents; }
+  .wpcf7-form br { display: none; }
+  // Honeypot <p> (contains the empty website-wrap) — zero out so it doesn't
+  // eat one row of the form's gap stack.
+  .wpcf7-form p:has(.website-wrap) { display: none; }
+  // Inside .form-actions the acceptance and submit are wrapped in a single
+  // <p> + <br>; contents on that <p> makes the two siblings lay out as
+  // direct flex children of .form-actions.
+  .wpcf7-spinner { display: none; }
+}
+
+// ── Comprehensive Pricing Details ────────────────────────────────────
+.property-pricing {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;            // mobile
+
+  @include from(lg) { gap: 60px; }
+  @include from(xl) { gap: 50px; }
+
+  &__note {
+    display: flex;
+    flex-direction: column; // mobile: label + rule + body stacked
+    align-items: flex-start;
+    gap: 10px;              // mobile
+    padding: 24px 20px;     // mobile: 24px vertical, 20px horizontal
+    background: var(--color-bg-elev-1);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+
+    @include from(lg) {
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 40px;
+    }
+
+    @include from(xl) {
+      flex-direction: row;
+      align-items: center;
+      gap: 20px;
+      padding: 30px 50px;
+    }
+  }
+
+  &__note-label {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 18px;      // mobile
+    font-weight: 600;
+    line-height: var(--lh-normal);
+    white-space: nowrap;
+
+    @include from(lg) { font-size: 20px; }
+    @include from(xl) { font-size: var(--fs-xl); } // 24px
+  }
+
+  // Mobile: rule is horizontal (border-top under label); laptop+: vertical divider.
+  &__note-rule {
+    display: block;
+    width: 100%;          // mobile: horizontal rule
+    height: 1px;
+    background: var(--color-border);
+
+    @include from(lg) {
+      display: inline-block;
+      width: 1px;
+      height: auto;
+      align-self: stretch;
+    }
+
+    @include from(xl) {
+      width: 1px;
+      align-self: stretch;
+    }
+  }
+
+  &__note-body {
+    margin: 0;
+    flex: 1 1 0;
+    min-width: 0;
+    color: var(--color-text-dim);
+    font-size: 14px;      // mobile + laptop
+    font-weight: 500;
+    line-height: var(--lh-normal);
+
+    @include from(xl) { font-size: var(--fs-md); } // 18px
+  }
+
+  &__layout {
+    display: flex;
+    flex-direction: column; // mobile: rail above cards
+    gap: 20px;              // mobile
+    align-items: flex-start;
+
+    @include from(lg) {
+      flex-direction: row;
+      gap: 40px;
+    }
+
+    @include from(xl) {
+      flex-direction: row;
+      gap: 50px;
+    }
+  }
+
+  &__rail {
+    flex: 0 0 auto;
+    width: 100%;          // mobile: full-width above the cards
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    @include from(lg) { width: 194px; }
+    @include from(xl) { width: 220px; }
+  }
+
+  &__rail-label {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: 14px;      // mobile
+    font-weight: 500;
+    line-height: var(--lh-normal);
+
+    @include from(lg) { font-size: 16px; }
+    @include from(xl) { font-size: var(--fs-lg); } // 20px
+  }
+
+  &__rail-value {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 24px;      // mobile
+    font-weight: 600;
+    line-height: var(--lh-normal);
+
+    @include from(lg) { font-size: 30px; }
+    @include from(xl) { font-size: var(--fs-3xl); } // 40px
+  }
+
+  &__cards {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;            // mobile
+
+    @include from(lg) { gap: 40px; }
+    @include from(xl) { gap: 50px; }
+  }
+}
+
+.pricing-card {
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 20px;          // mobile
+  display: flex;
+  flex-direction: column;
+  gap: 20px;              // mobile
+
+  @include from(lg) {
+    padding: 40px;
+    gap: 30px;
+  }
+
+  @include from(xl) {
+    padding: 50px;
+    gap: 40px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 20px;            // mobile
+
+    @include from(lg) { gap: 30px; }
+    @include from(xl) { gap: 40px; }
+  }
+
+  &__title {
+    margin: 0;
+    flex: 1 1 0;
+    min-width: 0;
+    color: var(--color-text);
+    font-size: 18px;      // mobile
+    font-weight: 600;
+    line-height: var(--lh-normal);
+
+    @include from(lg) { font-size: 20px; }
+    @include from(xl) { font-size: var(--fs-xl); } // 24px
+  }
+
+  &__more {
+    flex: 0 0 auto;
+    padding: 14px 20px;   // mobile + laptop
+    background: var(--color-bg-elev-1);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;   // mobile + laptop
+    color: var(--color-text);
+    font-size: 14px;      // mobile + laptop
+    font-weight: 500;
+    line-height: var(--lh-normal);
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+
+    &:hover { background: var(--color-bg-elev-2); }
+
+    @include from(xl) {
+      padding: 18px 24px;
+      border-radius: 10px;
+      font-size: var(--fs-md); // 18px
+    }
+  }
+
+  &__rule {
+    height: 1px;
+    background: var(--color-border);
+    width: 100%;
+  }
+
+  &__row {
+    display: flex;
+    flex-direction: column; // mobile: 1-up, cells stack
+    gap: 20px;
+
+    &--solo .pricing-card__cell { flex: 1 1 100%; }
+
+    @include from(lg) {
+      flex-direction: row;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    @include from(xl) {
+      flex-direction: row;
+      gap: 20px;
+      align-items: flex-start;
+    }
+  }
+
+  &__divider {
+    display: none;          // mobile: dividers hidden (cells stack)
+    width: 1px;
+    align-self: stretch;
+    background: var(--color-border);
+    flex: 0 0 auto;
+
+    @include from(lg) { display: block; }
+    @include from(xl) { display: block; }
+  }
+
+  &__cell {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;            // mobile
+
+    @include from(lg) { gap: 12px; }
+    @include from(xl) { gap: 16px; }
+  }
+
+  &__label {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: 14px;      // mobile + laptop
+    font-weight: 500;
+    line-height: var(--lh-normal);
+
+    @include from(xl) { font-size: var(--fs-md); } // 18px
+  }
+
+  &__value-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  &__amount {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 18px;      // mobile
+    font-weight: 600;
+    line-height: var(--lh-normal);
+    white-space: nowrap;
+
+    @include from(lg) { font-size: 20px; }
+    @include from(xl) { font-size: var(--fs-xl); } // 24px
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;    // mobile + laptop
+    background: var(--color-bg-elev-1);
+    border: 1px solid var(--color-border);
+    border-radius: 28px;  // keep pill style at all breakpoints
+    color: var(--color-text-dim);
+    font-size: 14px;      // mobile + laptop
+    font-weight: 500;
+    line-height: var(--lh-normal);
+    // Mobile: allow chip to grow when description is long
+    flex: 1 1 auto;
+    min-width: 0;
+    word-break: break-word;
+
+    @include from(lg) {
+      flex: 0 0 auto;
+      min-width: unset;
+    }
+
+    @include from(xl) {
+      padding: 8px 14px;
+      font-size: var(--fs-md); // 18px
+    }
+  }
+}
+
+// ── FAQ — reuses the homepage .home-carousel + .faq-card chrome ──────
+.property-detail__faq {
+  margin-bottom: 50px;  // mobile
+
+  @include from(lg) { margin-bottom: 100px; }
+  @include from(xl) { margin-bottom: 150px; }
+
+  .section-heading {
+    margin-bottom: 30px; // mobile
+
+    @include from(lg) { margin-bottom: 50px; }
+    @include from(xl) { margin-bottom: 50px; }
+  }
+}
+
+// ── Pricing — section-heading margin before the pricing body ─────────
+.property-detail__pricing {
+  .section-heading {
+    margin-bottom: 40px; // mobile
+
+    @include from(lg) { margin-bottom: 60px; }
+    @include from(xl) { margin-bottom: 80px; }
+  }
+}

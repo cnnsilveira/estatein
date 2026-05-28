@@ -1,0 +1,62 @@
+// Stat — number-over-label pair. Hero variant uses `--card` modifier.
+//
+// Stat-card values scale across the three Figma frames:
+//   mobile (390):  p-16 all-sides, rounded-8, value 24px bold center, label 14px center
+//   laptop (1440): py-14 px-20, rounded-10, value 30px bold, label 16px (left-aligned)
+//   desktop (1920): py-16 px-24, rounded-12, value 40px bold, label 18px
+
+@use '../tokens/breakpoints' as *;
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  &__value {
+    font-size: var(--fs-2xl);
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1;
+  }
+  &__label {
+    font-size: var(--fs-sm);
+    color: var(--color-text-dim);
+  }
+
+  // Elevated card variant — Home hero stat boxes.
+  &--card {
+    padding: var(--space-4);                    // mobile: 16px all sides
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    gap: 2px;
+    align-items: center;                        // mobile: centered text
+    text-align: center;
+
+    .stat__value {
+      font-size: var(--fs-xl);                  // mobile: 24px
+      font-weight: 700;
+      line-height: var(--lh-normal);
+    }
+    .stat__label {
+      font-size: 14px;                          // mobile
+      font-weight: 500;
+      line-height: var(--lh-normal);
+    }
+
+    @include from(lg) {                        // laptop
+      padding: 14px 20px;
+      border-radius: 10px;
+      align-items: flex-start;
+      text-align: left;
+      .stat__value { font-size: 30px; }
+      .stat__label { font-size: 16px; }
+    }
+    @include from(xl) {                        // desktop
+      padding: var(--space-4) var(--space-6);   // 16/24
+      border-radius: var(--radius-lg);          // 12px
+      .stat__value { font-size: var(--fs-3xl); }   // 40px
+      .stat__label { font-size: var(--fs-md); }    // 18px
+    }
+  }
+}

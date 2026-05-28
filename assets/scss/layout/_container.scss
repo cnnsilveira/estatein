@@ -1,0 +1,38 @@
+// Centred max-width wrapper. `--narrow` for prose-width slabs (404,
+// long-form sections), `--wide` for the visually-wider chrome rows.
+
+@use '../tokens/breakpoints' as *;
+
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+
+  @include from(md) { padding: 0 var(--space-6); }
+  @include from(lg) { padding: 0 var(--space-8); }
+
+  &--narrow { max-width: 720px; }
+  &--wide   { max-width: 1440px; }
+}
+
+// Page section wrapper — gutters follow the 4-tier polish pattern used in
+// layout/_footer.scss. A prior cascade tried to insert an intermediate
+// xl(1280-1439) value, but the 60/80/162 triple at lg/xl was source-order-
+// shadowed so only the 162 ever applied. Simplified to:
+//   mobile  (≤ md)       16px (--space-4)
+//   tablet  (md, 768+)   32px (--space-8)
+//   laptop  (lg, 1024+)  80px        ← Figma laptop frame (1440) gutter
+//   wide-desktop (1700+) 162px       ← Figma desktop frame (1920) gutter
+// The compressed-desktop range (1280-1699) inherits the 80px laptop value
+// so the design proportions stay close to the Figma laptop frame across
+// the no-mans-land between the two Figma frames.
+.l-section {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+
+  @include from(md) { padding: 0 var(--space-8); }
+  @include from(lg) { padding: 0 80px; }
+  @media (min-width: 1700px) { padding: 0 162px; }
+}
