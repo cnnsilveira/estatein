@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Estatein\Theme\Customizer;
 
 use WP_Customize_Manager;
+use WP_Customize_Media_Control;
 use WP_Customize_Image_Control;
 use WP_Customize_Color_Control;
 
